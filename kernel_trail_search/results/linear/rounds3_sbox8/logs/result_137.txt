@@ -7,18 +7,18 @@
   So nghiem tim thay    : 7
   So S-box tich cuc     : [8, 8, 50]
   Tong trong so (x100)  : 15000  -->  Trong so thuc te = 150
-  Thoi gian giai        : 6.41 giay (so nut duyet: 12315, quay lui: 9374)
+  Thoi gian giai        : 7.89 giay (so nut duyet: 12315, quay lui: 9374)
 ================================================================================
 
 --- CHI TIET LOI GIAI TU MINIZINC (CHUFFED) ---
-% Generated FlatZinc statistics:
-%%%mzn-stat: paths=0
-%%%mzn-stat: flatBoolVars=128
-%%%mzn-stat: flatIntVars=3683
-%%%mzn-stat: flatIntConstraints=1692
-%%%mzn-stat: evaluatedReifiedConstraints=128
-%%%mzn-stat: method="minimize"
-%%%mzn-stat: flatTime=0.657735
+% Generated FlatZinc statistics:              # Thong ke bien dich mo hinh FlatZinc
+%%%mzn-stat: paths=0                          # So duong dan bien dich FlatZinc
+%%%mzn-stat: flatBoolVars=128                 # So bien Boolean sau khi bien dich FlatZinc
+%%%mzn-stat: flatIntVars=3683                 # So bien so nguyen sau khi bien dich FlatZinc
+%%%mzn-stat: flatIntConstraints=1692          # So rang buoc so nguyen sau khi bien dich FlatZinc
+%%%mzn-stat: evaluatedReifiedConstraints=128  # So rang buoc dieu kien (reified) da danh gia
+%%%mzn-stat: method="minimize"                # Phuong phap toi uu (minimize = tim gia tri nho nhat)
+%%%mzn-stat: flatTime=0.709934                # Thoi gian bien dich mo hinh sang FlatZinc (giay)
 %%%mzn-stat-end
 
  Vong 0
@@ -66,7 +66,7 @@ So S-box tich cuc moi vong: [8, 8, 55] | Tong trong so (x100): 16600
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 0, 0, 0, 200, 0, 200, 300, 300, 300, 0, 200, 300, 200, 300, 300, 300, 300, 300, 300, 200, 200, 0, 300, 200, 200, 200, 300, 200, 300, 200, 0, 200, 300, 200, 300, 200, 200, 200, 200, 0, 200, 300, 200, 200, 300, 300, 200, 200, 200, 300, 300, 200, 300, 300, 200, 200, 200, 200, 200, 300, 300, 200, 200] | Tong vong: 13400
-% time elapsed: 0.97 s
+% time elapsed: 1.01 s
 ----------
 
  Vong 0
@@ -114,7 +114,7 @@ So S-box tich cuc moi vong: [8, 8, 53] | Tong trong so (x100): 16200
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 0, 0, 0, 200, 0, 200, 300, 300, 300, 200, 200, 300, 200, 300, 300, 300, 300, 300, 300, 200, 200, 0, 300, 200, 0, 200, 0, 200, 300, 200, 200, 300, 300, 200, 300, 200, 200, 200, 200, 0, 200, 300, 200, 200, 300, 300, 200, 300, 200, 300, 300, 200, 200, 300, 200, 200, 200, 200, 200, 300, 300, 0, 0] | Tong vong: 13000
-% time elapsed: 0.98 s
+% time elapsed: 1.02 s
 ----------
 
  Vong 0
@@ -162,7 +162,7 @@ So S-box tich cuc moi vong: [8, 8, 51] | Tong trong so (x100): 15900
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 0, 0, 200, 0, 0, 200, 300, 300, 300, 200, 200, 300, 200, 300, 300, 300, 200, 300, 300, 300, 0, 0, 300, 200, 0, 200, 0, 200, 300, 300, 200, 200, 300, 200, 300, 200, 200, 200, 200, 0, 200, 300, 200, 200, 300, 300, 0, 200, 300, 300, 300, 300, 200, 300, 200, 200, 200, 200, 200, 300, 300, 0, 0] | Tong vong: 12700
-% time elapsed: 0.99 s
+% time elapsed: 1.02 s
 ----------
 
  Vong 0
@@ -210,7 +210,7 @@ So S-box tich cuc moi vong: [8, 8, 52] | Tong trong so (x100): 15700
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 0, 0, 300, 200, 0, 200, 300, 300, 300, 200, 200, 300, 200, 300, 300, 300, 200, 300, 200, 200, 200, 200, 300, 0, 0, 200, 0, 200, 200, 300, 200, 200, 300, 300, 300, 200, 200, 0, 200, 0, 200, 300, 200, 0, 300, 300, 0, 200, 200, 200, 200, 200, 300, 200, 300, 200, 200, 200, 200, 300, 300, 200, 0] | Tong vong: 12500
-% time elapsed: 1.03 s
+% time elapsed: 1.07 s
 ----------
 
  Vong 0
@@ -258,7 +258,7 @@ So S-box tich cuc moi vong: [8, 8, 51] | Tong trong so (x100): 15600
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 200, 0, 200, 0, 0, 200, 300, 300, 200, 200, 200, 300, 200, 300, 300, 200, 0, 200, 300, 300, 0, 200, 200, 0, 200, 200, 0, 200, 200, 300, 300, 200, 300, 200, 300, 200, 200, 0, 200, 0, 200, 300, 200, 0, 300, 300, 200, 300, 300, 200, 200, 300, 300, 300, 300, 200, 200, 200, 200, 300, 300, 0, 0] | Tong vong: 12400
-% time elapsed: 1.10 s
+% time elapsed: 1.14 s
 ----------
 
  Vong 0
@@ -306,7 +306,7 @@ So S-box tich cuc moi vong: [8, 8, 52] | Tong trong so (x100): 15200
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 200, 0, 200, 200, 0, 200, 300, 300, 300, 200, 200, 300, 200, 300, 300, 200, 200, 200, 200, 200, 200, 200, 200, 0, 0, 200, 0, 200, 200, 200, 200, 200, 200, 200, 300, 200, 200, 0, 200, 0, 200, 300, 200, 0, 300, 300, 200, 200, 0, 200, 300, 200, 300, 300, 300, 200, 200, 200, 200, 300, 300, 0, 0] | Tong vong: 12000
-% time elapsed: 1.11 s
+% time elapsed: 1.15 s
 ----------
 
  Vong 0
@@ -354,30 +354,30 @@ So S-box tich cuc moi vong: [8, 8, 50] | Tong trong so (x100): 15000
 Trong so 64 S-box vong 0: [0, 0, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 1: [0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0] | Tong vong: 1600
 Trong so 64 S-box vong 2: [0, 200, 0, 300, 0, 0, 200, 300, 300, 300, 200, 200, 300, 200, 300, 300, 200, 0, 200, 200, 200, 200, 200, 200, 0, 0, 200, 0, 200, 200, 300, 200, 200, 200, 200, 300, 200, 200, 0, 200, 0, 200, 300, 200, 0, 300, 300, 0, 200, 200, 200, 200, 300, 300, 300, 300, 200, 200, 200, 200, 300, 300, 0, 0] | Tong vong: 11800
-% time elapsed: 1.17 s
+% time elapsed: 1.22 s
 ----------
 ==========
-% time elapsed: 6.41 s
-%%%mzn-stat: nodes=12315
-%%%mzn-stat: failures=9374
-%%%mzn-stat: restarts=7
-%%%mzn-stat: variables=99786
-%%%mzn-stat: intVars=4918
-%%%mzn-stat: boolVariables=94866
-%%%mzn-stat: propagators=2615
-%%%mzn-stat: propagations=4839823
-%%%mzn-stat: peakDepth=183
-%%%mzn-stat: nogoods=9374
-%%%mzn-stat: backjumps=1741
-%%%mzn-stat: peakMem=0.00
-%%%mzn-stat: time=5.677
-%%%mzn-stat: initTime=0.246
-%%%mzn-stat: solveTime=5.431
-%%%mzn-stat: objective=15000
-%%%mzn-stat: optTime=0.205
-%%%mzn-stat: baseMem=0.00
-%%%mzn-stat: trailMem=1.41
-%%%mzn-stat: randomSeed=-1217784860
+% time elapsed: 7.89 s
+%%%mzn-stat: nodes=12315                      # Tong so nut da duyet tren cay tim kiem
+%%%mzn-stat: failures=9374                    # So lan quay lui do gap nhanh vo nghiem / xung dot
+%%%mzn-stat: restarts=7                       # So lan khoi dong lai tim kiem (restart)
+%%%mzn-stat: variables=99786                  # Tong so bien trong bo giai Chuffed
+%%%mzn-stat: intVars=4918                     # So bien so nguyen trong bo giai
+%%%mzn-stat: boolVariables=94866              # So bien Boolean trong bo giai
+%%%mzn-stat: propagators=2615                 # So bo lan truyen rang buoc (propagators)
+%%%mzn-stat: propagations=4839823             # Tong so phep lan truyen rang buoc da thuc hien
+%%%mzn-stat: peakDepth=183                    # Do sau lon nhat cua cay tim kiem
+%%%mzn-stat: nogoods=9374                     # So menh de xung dot (nogoods) da hoc duoc
+%%%mzn-stat: backjumps=1741                   # So lan nhay lui (backjump) bo qua nhanh vo ich
+%%%mzn-stat: peakMem=0.00                     # Bo nho dinh da su dung (MB)
+%%%mzn-stat: time=7.109                       # Tong thoi gian chay cua bo giai Chuffed (giay)
+%%%mzn-stat: initTime=0.232                   # Thoi gian khoi tao bo giai (giay)
+%%%mzn-stat: solveTime=6.877                  # Thoi gian tim kiem thuc te (giay)
+%%%mzn-stat: objective=15000                  # Gia tri ham muc tieu tot nhat (trong so x 100)
+%%%mzn-stat: optTime=0.213                    # Thoi gian tim thay nghiem tot nhat cuoi cung (giay)
+%%%mzn-stat: baseMem=0.00                     # Bo nho nen cua bo giai (MB)
+%%%mzn-stat: trailMem=1.41                    # Bo nho cho ngan xep quay lui (MB)
+%%%mzn-stat: randomSeed=-523293519            # Hat giong ngau nhien (random seed)
 %%%mzn-stat-end
-%%%mzn-stat: nSolutions=7
+%%%mzn-stat: nSolutions=7                     # Tong so nghiem da tim thay
 %%%mzn-stat-end

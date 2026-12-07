@@ -1,11 +1,24 @@
-% Generated FlatZinc statistics:
-%%%mzn-stat: paths=0
-%%%mzn-stat: flatBoolVars=128
-%%%mzn-stat: flatIntVars=3683
-%%%mzn-stat: flatIntConstraints=1692
-%%%mzn-stat: evaluatedReifiedConstraints=128
-%%%mzn-stat: method="minimize"
-%%%mzn-stat: flatTime=0.734558
+================================================================================
+  KET QUA TIM VET TUYEN TINH 3 VONG - HOAN VI GASTON-S (KHOI KERNEL SO 53)
+================================================================================
+  Che do                : Tuyen tinh (Linear trail)
+  File trang thai kernel: Sbox_8.txt (trong so kernel = 8 bit)
+  Trang thai giai       : DA CHUNG MINH TOI UU (OPTIMAL)
+  So nghiem tim thay    : 7
+  So S-box tich cuc     : [8, 8, 57]
+  Tong trong so (x100)  : 17200  -->  Trong so thuc te = 172
+  Thoi gian giai        : 38.84 giay (so nut duyet: 51411, quay lui: 42564)
+================================================================================
+
+--- CHI TIET LOI GIAI TU MINIZINC (CHUFFED) ---
+% Generated FlatZinc statistics:              # Thong ke bien dich mo hinh FlatZinc
+%%%mzn-stat: paths=0                          # So duong dan bien dich FlatZinc
+%%%mzn-stat: flatBoolVars=128                 # So bien Boolean sau khi bien dich FlatZinc
+%%%mzn-stat: flatIntVars=3683                 # So bien so nguyen sau khi bien dich FlatZinc
+%%%mzn-stat: flatIntConstraints=1692          # So rang buoc so nguyen sau khi bien dich FlatZinc
+%%%mzn-stat: evaluatedReifiedConstraints=128  # So rang buoc dieu kien (reified) da danh gia
+%%%mzn-stat: method="minimize"                # Phuong phap toi uu (minimize = tim gia tri nho nhat)
+%%%mzn-stat: flatTime=0.734558                # Thoi gian bien dich mo hinh sang FlatZinc (giay)
 %%%mzn-stat-end
 
  Vong 0
@@ -345,26 +358,26 @@ Trong so 64 S-box vong 2: [200, 200, 300, 300, 200, 300, 300, 300, 200, 300, 300
 ----------
 ==========
 % time elapsed: 38.84 s
-%%%mzn-stat: nodes=51411
-%%%mzn-stat: failures=42564
-%%%mzn-stat: restarts=11
-%%%mzn-stat: variables=99794
-%%%mzn-stat: intVars=4918
-%%%mzn-stat: boolVariables=94874
-%%%mzn-stat: propagators=2615
-%%%mzn-stat: propagations=21008300
-%%%mzn-stat: peakDepth=206
-%%%mzn-stat: nogoods=42564
-%%%mzn-stat: backjumps=7391
-%%%mzn-stat: peakMem=0.00
-%%%mzn-stat: time=37.996
-%%%mzn-stat: initTime=0.239
-%%%mzn-stat: solveTime=37.757
-%%%mzn-stat: objective=17200
-%%%mzn-stat: optTime=8.643
-%%%mzn-stat: baseMem=0.00
-%%%mzn-stat: trailMem=1.41
-%%%mzn-stat: randomSeed=375149605
+%%%mzn-stat: nodes=51411                      # Tong so nut da duyet tren cay tim kiem
+%%%mzn-stat: failures=42564                   # So lan quay lui do gap nhanh vo nghiem / xung dot
+%%%mzn-stat: restarts=11                      # So lan khoi dong lai tim kiem (restart)
+%%%mzn-stat: variables=99794                  # Tong so bien trong bo giai Chuffed
+%%%mzn-stat: intVars=4918                     # So bien so nguyen trong bo giai
+%%%mzn-stat: boolVariables=94874              # So bien Boolean trong bo giai
+%%%mzn-stat: propagators=2615                 # So bo lan truyen rang buoc (propagators)
+%%%mzn-stat: propagations=21008300            # Tong so phep lan truyen rang buoc da thuc hien
+%%%mzn-stat: peakDepth=206                    # Do sau lon nhat cua cay tim kiem
+%%%mzn-stat: nogoods=42564                    # So menh de xung dot (nogoods) da hoc duoc
+%%%mzn-stat: backjumps=7391                   # So lan nhay lui (backjump) bo qua nhanh vo ich
+%%%mzn-stat: peakMem=0.00                     # Bo nho dinh da su dung (MB)
+%%%mzn-stat: time=37.996                      # Tong thoi gian chay cua bo giai Chuffed (giay)
+%%%mzn-stat: initTime=0.239                   # Thoi gian khoi tao bo giai (giay)
+%%%mzn-stat: solveTime=37.757                 # Thoi gian tim kiem thuc te (giay)
+%%%mzn-stat: objective=17200                  # Gia tri ham muc tieu tot nhat (trong so x 100)
+%%%mzn-stat: optTime=8.643                    # Thoi gian tim thay nghiem tot nhat cuoi cung (giay)
+%%%mzn-stat: baseMem=0.00                     # Bo nho nen cua bo giai (MB)
+%%%mzn-stat: trailMem=1.41                    # Bo nho cho ngan xep quay lui (MB)
+%%%mzn-stat: randomSeed=375149605             # Hat giong ngau nhien (random seed)
 %%%mzn-stat-end
-%%%mzn-stat: nSolutions=7
+%%%mzn-stat: nSolutions=7                     # Tong so nghiem da tim thay
 %%%mzn-stat-end
