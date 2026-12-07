@@ -40,7 +40,7 @@ do an, chi danh rieng cho STCPM va Gaston-S):
 - demo/
     Cai dat chay thuc te bo tron STCPM va hoan vi 12 vong Gaston-S (Muc 3.2):
       * theta_stcpm.c / .exe : Cai dat bo tron STCPM (C99)
-      * hoan_vi_gaston_s.py  : Cai dat hoan vi 12 vong Gaston-S (Python)
+      * gaston_s.py  : Cai dat hoan vi 12 vong Gaston-S (Python)
 
 (Moi thu muc con deu co file huong dan chi tiet cach chay.)
 ================================================================================
