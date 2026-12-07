@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """
 Chương trình cài đặt hoán vị mật mã 320-bit Gaston-S (12 vòng) từ bộ trộn STCPM.
-Đọc dữ liệu từ tệp input.txt, đệm về bội số 40 byte, thực hiện hoán vị Gaston-S
-và ghi kết quả ra tệp in_encrypted.txt.
+Hỗ trợ 2 chế độ đầu vào:
+  - "file"   : Đọc dữ liệu nhị phân từ tệp input.txt, đệm về bội số 40 byte.
+  - "inline" : Lấy trực tiếp trạng thái 5 từ 64-bit khai báo sẵn trong code
+               (hoặc truyền tham số dòng lệnh: 1 / 2 / 3 / all).
+Kết quả sau hoán vị Gaston-S được in ra màn hình và ghi vào tệp in_encrypted.txt.
 """
 
 import os
@@ -105,18 +108,96 @@ def gaston_s(state: list[int]) -> None:
         chi(state)
 
 
+# ==============================================================================
+# CẤU HÌNH NGUỒN DỮ LIỆU ĐẦU VÀO
+#   - "file"   : Đọc từ tệp input.txt (mặc định)
+#   - "inline" : Dùng trực tiếp trạng thái 5 từ 64-bit khai báo ngay trong code
+# ==============================================================================
+INPUT_MODE = "file"
+
+# 3 bộ Test Vector chuẩn của hoán vị Gaston-S (mỗi bộ gồm 5 từ 64-bit)
+TEST_VECTORS = {
+    1: [
+        0x0000000000000000,
+        0x0000000000000000,
+        0x0000000000000000,
+        0x0000000000000000,
+        0x0000000000000000,
+    ],
+    2: [
+        0x806763C2DC0FBA14,
+        0x0E4310C6C69C6B64,
+        0x7D3F5591E4E06046,
+        0xE40FBAC455F26EDB,
+        0xD339673CA8E6C673,
+    ],
+    3: [
+        0xFFFFFFFFFFFFFFFF,
+        0x0123456789ABCDEF,
+        0xFEDCBA9876543210,
+        0xAAAAAAAAAAAAAAAA,
+        0x0101010101010101,
+    ],
+}
+
+# Khi INPUT_MODE = "inline": chọn 1, 2, 3, hoặc "all" (chạy cả 3 test case)
+INLINE_TEST_CASE = 1
+
+# Hoặc tự nhập trực tiếp trạng thái 5 từ 64-bit tùy ý (để None nếu dùng INLINE_TEST_CASE)
+INLINE_STATE = None
+# Ví dụ tự nhập:
+# INLINE_STATE = [0xFFFFFFFFFFFFFFFF, 0x0123456789ABCDEF, 0xFEDCBA9876543210, 0xAAAAAAAAAAAAAAAA, 0x0101010101010101]
+
+
+def words_to_bytes(words: list[int]) -> bytes:
+    """Chuyển danh sách 5 từ 64-bit sang chuỗi 40 byte theo thứ tự big-endian."""
+    return b"".join((w & MASK64).to_bytes(8, byteorder="big") for w in words)
+
+
+def load_input_data(input_path: str) -> bytes:
+    """Lấy dữ liệu đầu vào theo chế độ file, inline trong code hoặc tham số dòng lệnh."""
+    mode = INPUT_MODE
+    selected_case = INLINE_TEST_CASE
+
+    # Hỗ trợ chọn nhanh từ dòng lệnh: python gaston_s.py [file | 1 | 2 | 3 | all]
+    if len(sys.argv) >= 2:
+        arg = sys.argv[1].strip().lower()
+        if arg == "file":
+            mode = "file"
+        elif arg in ("1", "2", "3"):
+            mode = "inline"
+            selected_case = int(arg)
+        elif arg == "all":
+            mode = "inline"
+            selected_case = "all"
+
+    if mode == "inline":
+        if INLINE_STATE is not None:
+            print("Chế độ đầu vào: INLINE (INLINE_STATE tự nhập trong code)")
+            return words_to_bytes(INLINE_STATE)
+        if selected_case == "all":
+            print("Chế độ đầu vào: INLINE (chạy cả 3 Test Vector chuẩn)")
+            return b"".join(words_to_bytes(TEST_VECTORS[k]) for k in (1, 2, 3))
+        if selected_case in TEST_VECTORS:
+            print(f"Chế độ đầu vào: INLINE (Test Case {selected_case} trong code)")
+            return words_to_bytes(TEST_VECTORS[selected_case])
+        raise ValueError(f"INLINE_TEST_CASE không hợp lệ: {selected_case}")
+
+    print(f"Chế độ đầu vào: FILE ({os.path.basename(input_path)})")
+    if not os.path.exists(input_path):
+        with open(input_path, "wb"):
+            pass
+    with open(input_path, "rb") as file_input:
+        return file_input.read()
+
+
 def main() -> None:
     base_dir = os.path.dirname(os.path.abspath(__file__))
     input_path = os.path.join(base_dir, "input.txt")
     output_path = os.path.join(base_dir, "in_encrypted.txt")
 
-    if not os.path.exists(input_path):
-        with open(input_path, "wb"):
-            pass
-
-    # Đọc dữ liệu từ tệp input.txt
-    with open(input_path, "rb") as file_input:
-        data_in = file_input.read()
+    # Đọc dữ liệu đầu vào (từ tệp input.txt hoặc khai báo trực tiếp trong code)
+    data_in = load_input_data(input_path)
 
     print("data_in ban đầu là:", data_in)
     print("len(data_in) là:", len(data_in))
