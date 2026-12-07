@@ -1,0 +1,82 @@
+================================================================================
+  KET QUA TIM VET TUYEN TINH TOAN CUC (2 VONG) - HOAN VI GASTON-S
+================================================================================
+  Che do                : Tuyen tinh (Linear trail - toan cuc)
+  So vong (nr)          : 2
+  Gioi han thoi gian    : 3 giay
+  Khu doi xung 64 cot   : Co (bat)
+  Nguong trong so max   : Mac dinh (320)
+  Trang thai giai       : HET THOI GIAN GIOI HAN (TIMEOUT) - CHUA CHUNG MINH TOI UU
+  So nghiem tim thay    : 1
+  So S-box tich cuc     : [1, 19]
+  Tong trong so (x100)  : 4100  -->  Trong so thuc te = 41
+  Thoi gian chay thuc te: 3.25 giay (so nut duyet: 4355, quay lui: 3941)
+================================================================================
+
+--- CHI TIET LOI GIAI TU MINIZINC (CHUFFED) ---
+% Generated FlatZinc statistics:              # Thong ke bien dich mo hinh FlatZinc
+%%%mzn-stat: paths=0                          # So duong dan bien dich FlatZinc
+%%%mzn-stat: flatBoolVars=127                 # So bien Boolean sau khi bien dich FlatZinc
+%%%mzn-stat: flatIntVars=3649                 # So bien so nguyen sau khi bien dich FlatZinc
+%%%mzn-stat: flatIntConstraints=1666          # So rang buoc so nguyen sau khi bien dich FlatZinc
+%%%mzn-stat: evaluatedReifiedConstraints=127  # So rang buoc dieu kien (reified) da danh gia
+%%%mzn-stat: method="minimize"                # Phuong phap toi uu (minimize = tim gia tri nho nhat)
+%%%mzn-stat: flatTime=0.656527                # Thoi gian bien dich mo hinh sang FlatZinc (giay)
+%%%mzn-stat-end
+
+ Vong 0
+ Truoc S-box (chi) :
+[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+ Sau S-box (chi) :
+[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+
+ Vong 1
+ Truoc S-box (chi) :
+[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+ Sau S-box (chi) :
+[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0] 
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] 
+So S-box tich cuc moi vong: [1, 19] | Tong trong so (x100): 4100
+Trong so 64 S-box vong 0: [200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Tong vong: 200
+Trong so 64 S-box vong 1: [200, 0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 200, 200, 0, 0, 0, 200, 0, 0, 0, 0, 0, 200, 200, 200, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 200, 300, 200, 0, 0, 0, 200, 200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0] | Tong vong: 3900
+% time elapsed: 0.87 s
+----------
+% Time limit exceeded!                        # Het thoi gian gioi han
+%%%mzn-stat: nodes=4355                       # Tong so nut da duyet tren cay tim kiem
+%%%mzn-stat: failures=3941                    # So lan quay lui do gap nhanh vo nghiem / xung dot
+%%%mzn-stat: restarts=1                       # So lan khoi dong lai tim kiem (restart)
+%%%mzn-stat: variables=74769                  # Tong so bien trong bo giai Chuffed
+%%%mzn-stat: intVars=4802                     # So bien so nguyen trong bo giai
+%%%mzn-stat: boolVariables=69965              # So bien Boolean trong bo giai
+%%%mzn-stat: propagators=2566                 # So bo lan truyen rang buoc (propagators)
+%%%mzn-stat: propagations=2069859             # Tong so phep lan truyen rang buoc da thuc hien
+%%%mzn-stat: peakDepth=109                    # Do sau lon nhat cua cay tim kiem
+%%%mzn-stat: nogoods=3941                     # So menh de xung dot (nogoods) da hoc duoc
+%%%mzn-stat: backjumps=239                    # So lan nhay lui (backjump) bo qua nhanh vo ich
+%%%mzn-stat: peakMem=0.00                     # Bo nho dinh da su dung (MB)
+%%%mzn-stat: time=2.487                       # Tong thoi gian chay cua bo giai Chuffed (giay)
+%%%mzn-stat: initTime=0.151                   # Thoi gian khoi tao bo giai (giay)
+%%%mzn-stat: solveTime=2.336                  # Thoi gian tim kiem thuc te (giay)
+%%%mzn-stat: objective=4100                   # Gia tri ham muc tieu tot nhat (trong so x 100)
+%%%mzn-stat: optTime=0.006                    # Thoi gian tim thay nghiem tot nhat cuoi cung (giay)
+%%%mzn-stat: baseMem=0.00                     # Bo nho nen cua bo giai (MB)
+%%%mzn-stat: trailMem=0.94                    # Bo nho cho ngan xep quay lui (MB)
+%%%mzn-stat: randomSeed=-1767750258           # Hat giong ngau nhien (random seed)
+%%%mzn-stat-end
+%%%mzn-stat: nSolutions=1                     # Tong so nghiem da tim thay
+%%%mzn-stat-end

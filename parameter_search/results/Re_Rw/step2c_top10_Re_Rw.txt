@@ -1,0 +1,21 @@
+==============================================================================================
+  KET QUA TIM KIEM BO THAM SO R_e = R_w CHO HOAN VI GASTON-S
+==============================================================================================
+  Tham so STCPM : R_theta = (26, 1, 36, 6, 10, 27, 41, 50)
+  Buoc 1 (ly thuyet)        : 16,777,216 -> 5,116,800 bo
+  Buoc 2a (11 kernel 6-bit) : -> 273,104 bo (dam bao B_c = 12)
+  Buoc 2b (140 kernel 8-bit): 8 cot = 0 bo | >= 7 cot = 44,240 bo
+  Buoc 2c (nhom 0 trang thai B_c=14 tren 8-bit): 1,274 bo
+
+--- TOP 10 BO THAM SO R_e = R_w TOI UU NHAT THEO DUOI TRAI NHANH COT ---
+   1. R_e = R_w = (0, 57, 58, 42, 45)  | 8b(B14=0, B15=16) | 10b(minC=7, minBc=17, B16= 0, B17= 10) | 4b_gan(minBc=17, tongBc=123)
+   2. R_e = R_w = (0, 7, 6, 22, 19)    | 8b(B14=0, B15=16) | 10b(minC=7, minBc=17, B16= 0, B17= 10) | 4b_gan(minBc=17, tongBc=121)
+   3. R_e = R_w = (0, 58, 53, 16, 19)  | 8b(B14=0, B15=16) | 10b(minC=7, minBc=17, B16= 0, B17= 18) | 4b_gan(minBc=17, tongBc=125)
+   4. R_e = R_w = (0, 6, 11, 48, 45)   | 8b(B14=0, B15=16) | 10b(minC=7, minBc=17, B16= 0, B17= 18) | 4b_gan(minBc=17, tongBc=121)
+   5. R_e = R_w = (0, 57, 58, 42, 5)   | 8b(B14=0, B15=19) | 10b(minC=7, minBc=17, B16= 0, B17=  6) | 4b_gan(minBc=17, tongBc=122)
+   6. R_e = R_w = (0, 7, 49, 1, 19)    | 8b(B14=0, B15=19) | 10b(minC=7, minBc=17, B16= 0, B17= 14) | 4b_gan(minBc=17, tongBc=125)
+   7. R_e = R_w = (0, 57, 15, 63, 45)  | 8b(B14=0, B15=19) | 10b(minC=7, minBc=17, B16= 0, B17= 14) | 4b_gan(minBc=17, tongBc=125)
+   8. R_e = R_w = (0, 10, 15, 16, 28)  | 8b(B14=0, B15=20) | 10b(minC=7, minBc=17, B16= 0, B17= 19) | 4b_gan(minBc=17, tongBc=123)
+   9. R_e = R_w = (0, 1, 6, 54, 57)    | 8b(B14=0, B15=21) | 10b(minC=7, minBc=17, B16= 0, B17= 11) | 4b_gan(minBc=17, tongBc=123)
+  10. R_e = R_w = (0, 63, 58, 10, 7)   | 8b(B14=0, B15=21) | 10b(minC=7, minBc=17, B16= 0, B17= 11) | 4b_gan(minBc=17, tongBc=123)
+==============================================================================================

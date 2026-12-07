@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# CUDA compiled binaries & runtime logs
+cuda/histogram_2d/histogram_2d_cuda
+cuda/histogram_2d/histogram_2d_cuda.log
+cuda/histogram_diff/histogram_diff_cuda
+cuda/histogram_diff/histogram_diff_cuda.log
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
