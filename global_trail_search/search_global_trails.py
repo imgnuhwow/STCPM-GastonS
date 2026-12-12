@@ -1,19 +1,22 @@
 # ==============================================================================
 # Chuong trinh Python dieu khien tim vet VI SAI va TUYEN TINH TOAN CUC
-# (khong ep cung trang thai kernel) cho hoan vi Gaston-S bang MiniZinc (Chuffed).
+# (khong ep cung trang thai kernel) cho hoan vi Gaston-S va cac bo tham so moi
+# bang MiniZinc (Chuffed).
 #
 # Thu muc: D:/STCPM/Trien_Khai/global_trail_search/search_global_trails.py
 #
 # Tinh nang:
 #   - Nhap truc tiep cac thong so qua menu tuong tac (hoac tham so dong lenh):
+#       * Bo tham so      : gaston_s (1), set1_n8_137 (2), set2_n8_138 (3), hoac all (4)
 #       * Che do tim kiem : Tuyen tinh (1), Vi sai (2), hoac Ca hai (3)
-#       * So vong (nr)    : tu 2 vong tro len (tu dong sua loi chi so sboxes
-#                           trong GastonS_diff.mzn khi chay nr = 2)
+#       * So vong (nr)    : Chon nhanh 2 / 3 / 4 vong hoac nhap so vong bat ky >= 2
 #       * Thoi gian gioi han (giay): 0 = khong gioi han
 #       * Khu doi xung dich vong ngang 64 cot (y/n): giam khong gian 64 lan
 #         ma khong lam mat nghiem toi uu
 #       * Nguong trong so toi da (tuy chon, 0 = mac dinh 320): cho phep kiem tra
 #         nhanh can (vd: nhap 24 de tim nhanh vet 2 vong trong so <= 24)
+#   - Tu dong sinh mo hinh MiniZinc (.mzn) theo dung R_theta va R_e = R_w cua
+#     tung bo tham so + bang LAT/DDT cua S-box chi 5 bit.
 #   - Tu dong tim minizinc.exe tren Windows (khong can export PATH thu cong)
 #     hoac dung minizinc trong PATH tren Git Bash / Linux.
 #   - Hien thi truc tiep cac nghiem tim thay len man hinh, ho tro Ctrl+C an toan,
@@ -31,17 +34,19 @@ import time
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
+KERNEL_SEARCH_DIR = os.path.join(os.path.dirname(BASE_DIR), "kernel_trail_search")
+if KERNEL_SEARCH_DIR not in sys.path:
+    sys.path.insert(0, KERNEL_SEARCH_DIR)
 
-# Dinh dang xuat ket qua bang tieng Viet khong dau cho mo hinh MiniZinc
-VIETNAMESE_OUTPUT_BLOCK = (
-    'output [\n'
-    '    if i==0 then "\\n Vong " ++ show(r) ++ "\\n Truoc S-box (chi) :\\n" else "" endif\n'
-    '    ++ if i<5 then show([statestart[r,i,j] | j in 0..wordsize-1]) ++ " \\n" else "" endif ++\n'
-    '    if i==4 then " Sau S-box (chi) :\\n" else "" endif\n'
-    '    ++ if i>=4 then show([stateend[r,i-4,j] | j in 0..wordsize-1]) ++ " \\n" else "" endif | r in 0..R, i in 0..8]\n'
-    '    ++ ["So S-box tich cuc moi vong: " ++ show([Sboxes[i] | i in 0..R]) ++ " | Tong trong so (x100): " ++ show(obj) ++ "\\n"]\n'
-    '    ++ ["Trong so 64 S-box vong " ++ show(k) ++ ": " ++ show([prb[i] | i in 64*k..64*(k+1)-1]) ++ " | Tong vong: " ++ show(sum([prb[i] | i in 64*k..64*(k+1)-1])) ++ "\\n" | k in 0..R];\n'
+from generate_kernel_states import PARAMETER_PRESETS
+from search_kernel_trails import (
+    GASTON_S_SBOX,
+    build_ddt_mzn_table,
+    build_lat_mzn_table,
+    build_mzn_body,
 )
+
+PRESET_ORDER = ("gaston_s", "set1_n8_137", "set2_n8_138")
 
 
 # Chu thich tieng Viet cho cac dong thong ke %%%mzn-stat cua MiniZinc / Chuffed
@@ -117,31 +122,26 @@ def find_minizinc() -> str:
     sys.exit(1)
 
 
-def build_runtime_mzn(mode: str, num_rounds: int, break_symmetry: bool, max_weight: int) -> str:
+def build_runtime_mzn(
+    preset_key: str,
+    mode: str,
+    num_rounds: int,
+    break_symmetry: bool,
+    max_weight: int,
+) -> str:
     """
-    Doc file mo hinh goc (GastonS_linear.mzn hoac GastonS_diff.mzn), giu nguyen
-    100% cac rang buoc toan hoc + bang LAT/DDT, dong thoi:
-      1. Dieu chinh search_ann theo dung so vong nr (khac phuc loi chi so
-         row(sboxes, 2) khi chay GastonS_diff.mzn voi nr = 2 va tranh nghen
-         lan truyen nguoc qua tang STCPM theta).
-      2. Doi nhan output sang tieng Viet khong dau.
+    Sinh mo hinh MiniZinc (.mzn) dong theo dung R_theta va R_e = R_w cua bo
+    tham so da chon, dong thoi:
+      1. Dieu chinh search_ann theo dung so vong nr (chay chieu thuan tu vong 0
+         de ho tro moi nr >= 2 va tranh nghen lan truyen nguoc).
+      2. Noi bang LAT (linear) hoac DDT (diff) cua S-box chi 5 bit.
       3. Bo sung rang buoc khu doi xung ngang 64 cot (neu duoc chon) va
          nguong obj <= max_weight * 100 (neu max_weight > 0).
     """
-    src_file = os.path.join(
-        BASE_DIR,
-        "GastonS_linear.mzn" if mode == "linear" else "GastonS_diff.mzn",
-    )
-    if not os.path.isfile(src_file):
-        print(f"[LOI] Khong tim thay file mo hinh goc: {src_file}")
-        sys.exit(1)
-
-    with open(src_file, "r", encoding="utf-8") as f:
-        content = f.read()
+    preset = PARAMETER_PRESETS[preset_key]
+    content = build_mzn_body(preset["r_theta"], preset["r_rho"], mode, preset["label"])
 
     # 1. Thay search_ann phu hop voi num_rounds (R = num_rounds - 1).
-    # Phan nhanh chieu thuan (vong 0 -> vong 1 -> mang prb) cho ca linear va diff:
-    # chi doi thu tu duyet, khong doi tap nghiem hay ham muc tieu.
     round_searches = [
         f"    int_search(row(sboxes,{k}), random_order, indomain_min, complete),"
         for k in range(min(2, num_rounds))
@@ -161,22 +161,19 @@ def build_runtime_mzn(mode: str, num_rounds: int, break_symmetry: bool, max_weig
         print("[LOI] Khong cap nhat duoc khoi search_ann trong file .mzn.")
         sys.exit(1)
 
-    # 2. Thay khoi output sang tieng Viet khong dau
-    content, n_out_replaced = re.subn(
-        r"output\s*\[[\s\S]*?\];",
-        lambda _: VIETNAMESE_OUTPUT_BLOCK.rstrip("\n"),
-        content,
-        count=1,
+    # 2. Gan bang LAT (linear) hoac DDT (diff)
+    _, table_text = (
+        build_lat_mzn_table(GASTON_S_SBOX)
+        if mode == "linear"
+        else build_ddt_mzn_table(GASTON_S_SBOX)
     )
-    if n_out_replaced != 1:
-        print("[LOI] Khong cap nhat duoc khoi output trong file .mzn.")
-        sys.exit(1)
+    content = content + table_text
 
     # 3. Bo sung rang buoc tuy chon (khu doi xung / gioi han trong so)
     extra_constraints = []
     if break_symmetry:
-        # Khong lam mat nghiem toi uu vi moi tang cua Gaston-S bat bien theo dich vong
-        # ngang 64 cot va moi vet khac 0 deu co it nhat 1 S-box tich cuc o vong 0.
+        # Khong lam mat nghiem toi uu vi moi tang cua hoan vi bat bien theo dich
+        # vong ngang 64 cot va moi vet khac 0 deu co it nhat 1 S-box tich cuc o vong 0.
         extra_constraints.append("constraint checkActive([statestart[0,i,0] | i in 0..4]);")
     if max_weight > 0:
         extra_constraints.append(f"constraint obj <= {max_weight * 100};")
@@ -184,19 +181,21 @@ def build_runtime_mzn(mode: str, num_rounds: int, break_symmetry: bool, max_weig
     if extra_constraints:
         content = (
             content
-            + "\n\n% Rang buoc bo sung tu search_global_trails.py\n"
+            + "\n% Rang buoc bo sung tu search_global_trails.py\n"
             + "\n".join(extra_constraints)
             + "\n"
         )
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    runtime_mzn = os.path.join(RESULTS_DIR, f"_model_{mode}_{num_rounds}r.mzn")
+    preset_dir = os.path.join(RESULTS_DIR, preset_key)
+    os.makedirs(preset_dir, exist_ok=True)
+    runtime_mzn = os.path.join(preset_dir, f"_model_{preset_key}_{mode}_{num_rounds}r.mzn")
     with open(runtime_mzn, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
     return runtime_mzn
 
 
 def build_summary_header(
+    preset_key: str,
     mode: str,
     num_rounds: int,
     time_limit_sec: int,
@@ -207,6 +206,7 @@ def build_summary_header(
     raw_output: str,
 ) -> str:
     """Tao khung tom tat ket qua bang tieng Viet khong dau de chen vao dau file ket qua."""
+    preset = PARAMETER_PRESETS[preset_key]
     mode_upper = "TUYEN TINH" if mode == "linear" else "VI SAI"
     mode_desc = (
         "Tuyen tinh (Linear trail - toan cuc)"
@@ -238,8 +238,11 @@ def build_summary_header(
 
     lines = [
         "================================================================================",
-        f"  KET QUA TIM VET {mode_upper} TOAN CUC ({num_rounds} VONG) - HOAN VI GASTON-S",
+        f"  KET QUA TIM VET {mode_upper} TOAN CUC ({num_rounds} VONG) - {preset['label'].upper()}",
         "================================================================================",
+        f"  Bo tham so            : {preset['label']} [{preset_key}]",
+        f"  R_theta               : {preset['r_theta']}",
+        f"  R_e = R_w             : {preset['r_rho']}",
         f"  Che do                : {mode_desc}",
         f"  So vong (nr)          : {num_rounds}",
         f"  Gioi han thoi gian    : {'Khong gioi han' if time_limit_sec == 0 else f'{time_limit_sec} giay'}",
@@ -272,19 +275,23 @@ def build_summary_header(
 
 def run_mode(
     minizinc_exe: str,
+    preset_key: str,
     mode: str,
     num_rounds: int,
     time_limit_sec: int,
     break_symmetry: bool,
     max_weight: int,
 ) -> dict:
-    """Bien dich va chay MiniZinc cho 1 che do ('linear' hoac 'diff')."""
+    """Bien dich va chay MiniZinc cho 1 bo tham so va 1 che do ('linear' hoac 'diff')."""
+    preset = PARAMETER_PRESETS[preset_key]
     label = "TUYEN TINH" if mode == "linear" else "VI SAI"
-    mzn_path = build_runtime_mzn(mode, num_rounds, break_symmetry, max_weight)
+    mzn_path = build_runtime_mzn(preset_key, mode, num_rounds, break_symmetry, max_weight)
 
+    preset_dir = os.path.join(RESULTS_DIR, preset_key)
+    os.makedirs(preset_dir, exist_ok=True)
     max_suffix = f"_max{max_weight}" if max_weight > 0 else ""
     sym_suffix = "_sym" if break_symmetry else ""
-    result_path = os.path.join(RESULTS_DIR, f"gaston_s_{mode}_{num_rounds}r{sym_suffix}{max_suffix}.txt")
+    result_path = os.path.join(preset_dir, f"{preset_key}_{mode}_{num_rounds}r{sym_suffix}{max_suffix}.txt")
 
     cmd = [
         minizinc_exe,
@@ -302,10 +309,12 @@ def run_mode(
 
     print("")
     print("================================================================================")
-    print(f"[{label}] Bat dau tim vet toan cuc {num_rounds} vong cho Gaston-S...")
-    print(f"  Mo hinh : {os.path.basename(mzn_path)}")
-    print(f"  Gioi han: {'Khong gioi han (nhan Ctrl+C de dung)' if time_limit_sec == 0 else f'{time_limit_sec} giay'}")
-    print(f"  Ket qua : {result_path}")
+    print(f"[{preset_key} | {label}] Bat dau tim vet toan cuc {num_rounds} vong...")
+    print(f"  Bo tham so: {preset['label']}")
+    print(f"  R_theta   : {preset['r_theta']} | R_e = R_w: {preset['r_rho']}")
+    print(f"  Mo hinh   : {os.path.basename(mzn_path)}")
+    print(f"  Gioi han  : {'Khong gioi han (nhan Ctrl+C de dung)' if time_limit_sec == 0 else f'{time_limit_sec} giay'}")
+    print(f"  Ket qua   : {result_path}")
     print("================================================================================", flush=True)
 
     t0 = time.perf_counter()
@@ -366,6 +375,7 @@ def run_mode(
 
     raw_output = "".join(raw_lines)
     header = build_summary_header(
+        preset_key=preset_key,
         mode=mode,
         num_rounds=num_rounds,
         time_limit_sec=time_limit_sec,
@@ -388,6 +398,7 @@ def run_mode(
 
     print(f"  -> Da luu ket qua tai: {result_path}", flush=True)
     return {
+        "preset": preset_key,
         "mode": mode,
         "result_path": result_path,
         "obj": final_obj,
@@ -400,9 +411,33 @@ def run_mode(
 def prompt_interactive_params():
     """Hien thi menu nhap thong so bang tieng Viet khong dau."""
     print("================================================================================")
-    print("  TIM VET TUYEN TINH & VI SAI TOAN CUC (ALL STATES) CHO HOAN VI GASTON-S")
+    print("  TIM VET TUYEN TINH & VI SAI TOAN CUC (ALL STATES) CHO STCPM / GASTON-S")
     print("================================================================================")
-    print("Chon che do tim kiem:")
+    print("Buoc 1 - Chon bo tham so (R_theta, R_e = R_w):")
+    print(f"  [1] gaston_s    : Gaston-S (goc trong do an, R_e = R_w = {PARAMETER_PRESETS['gaston_s']['r_rho']})")
+    print(f"  [2] set1_n8_137 : Bo 1 - Lop n8 = 137      (R_e = R_w = {PARAMETER_PRESETS['set1_n8_137']['r_rho']})")
+    print(f"  [3] set2_n8_138 : Bo 2 - Lop n8 = 138      (R_e = R_w = {PARAMETER_PRESETS['set2_n8_138']['r_rho']})")
+    print("  [4] Ca 3 bo tham so tren (chay lan luot de so sanh)")
+    print("--------------------------------------------------------------------------------")
+
+    while True:
+        p_choice = input("Nhap lua chon bo tham so (1, 2, 3 hoac 4) [mac dinh 1]: ").strip() or "1"
+        if p_choice == "1":
+            presets = ["gaston_s"]
+            break
+        if p_choice == "2":
+            presets = ["set1_n8_137"]
+            break
+        if p_choice == "3":
+            presets = ["set2_n8_138"]
+            break
+        if p_choice == "4":
+            presets = list(PRESET_ORDER)
+            break
+        print("Lua chon khong hop le! Vui long nhap 1, 2, 3 hoac 4.")
+
+    print("--------------------------------------------------------------------------------")
+    print("Buoc 2 - Chon che do tim kiem:")
     print("  [1] Tuyen tinh (Linear trail)")
     print("  [2] Vi sai     (Differential trail)")
     print("  [3] Chay ca hai (Tuyen tinh + Vi sai)")
@@ -415,8 +450,16 @@ def prompt_interactive_params():
             break
         print("Lua chon khong hop le! Vui long nhap 1, 2 hoac 3.")
 
+    print("--------------------------------------------------------------------------------")
+    print("Buoc 3 - Chon so vong toan cuc (nr):")
+    print("  [2] 2 vong (nhanh, chung minh toi uu toan cuc)")
+    print("  [3] 3 vong (khong gian lon, nen dat gioi han thoi gian)")
+    print("  [4] 4 vong")
+    print("  (Hoac nhap truc tiep so nguyen >= 2)")
+    print("--------------------------------------------------------------------------------")
+
     while True:
-        s_rounds = input("Nhap so vong nr (>= 2) [mac dinh 2]: ").strip() or "2"
+        s_rounds = input("Nhap so vong toan cuc nr (>= 2) [mac dinh 2]: ").strip() or "2"
         if s_rounds.isdigit() and int(s_rounds) >= 2:
             num_rounds = int(s_rounds)
             break
@@ -446,12 +489,18 @@ def prompt_interactive_params():
             break
         print("Nguong trong so khong hop le! Vui long nhap so nguyen >= 0.")
 
-    return modes, num_rounds, time_limit_sec, break_symmetry, max_weight
+    return presets, modes, num_rounds, time_limit_sec, break_symmetry, max_weight
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Tim vet tuyen tinh / vi sai toan cuc cho hoan vi Gaston-S (MiniZinc + Chuffed)."
+        description="Tim vet tuyen tinh / vi sai toan cuc cho Gaston-S va cac bo tham so moi (MiniZinc + Chuffed)."
+    )
+    parser.add_argument(
+        "--preset",
+        choices=["gaston_s", "set1_n8_137", "set2_n8_138", "all"],
+        default="gaston_s",
+        help="Bo tham so: gaston_s, set1_n8_137, set2_n8_138 hoac all",
     )
     parser.add_argument("--mode", choices=["linear", "diff", "both"], help="Che do: linear, diff hoac both")
     parser.add_argument("--rounds", type=int, default=2, help="So vong nr (>= 2)")
@@ -461,7 +510,7 @@ def main():
     args = parser.parse_args()
 
     if args.mode is None:
-        modes, num_rounds, time_limit_sec, break_symmetry, max_weight = prompt_interactive_params()
+        presets, modes, num_rounds, time_limit_sec, break_symmetry, max_weight = prompt_interactive_params()
     else:
         if args.rounds < 2:
             print("[LOI] So vong --rounds phai >= 2.")
@@ -469,6 +518,7 @@ def main():
         if args.timeout < 0 or args.max_weight < 0:
             print("[LOI] --timeout va --max-weight phai >= 0.")
             sys.exit(1)
+        presets = list(PRESET_ORDER) if args.preset == "all" else [args.preset]
         modes = ["linear", "diff"] if args.mode == "both" else [args.mode]
         num_rounds = args.rounds
         time_limit_sec = args.timeout
@@ -477,16 +527,18 @@ def main():
 
     minizinc_exe = find_minizinc()
     summary_results = []
-    for mode in modes:
-        res = run_mode(
-            minizinc_exe=minizinc_exe,
-            mode=mode,
-            num_rounds=num_rounds,
-            time_limit_sec=time_limit_sec,
-            break_symmetry=break_symmetry,
-            max_weight=max_weight,
-        )
-        summary_results.append(res)
+    for preset_key in presets:
+        for mode in modes:
+            res = run_mode(
+                minizinc_exe=minizinc_exe,
+                preset_key=preset_key,
+                mode=mode,
+                num_rounds=num_rounds,
+                time_limit_sec=time_limit_sec,
+                break_symmetry=break_symmetry,
+                max_weight=max_weight,
+            )
+            summary_results.append(res)
 
     print("")
     print("================================================================================")
@@ -501,8 +553,8 @@ def main():
             summary = f"trong so = {res['obj'] / 100.0:g} (objective={res['obj']}) [{status}]"
         else:
             summary = "Chua tim thay nghiem"
-        print(f"  [{label}] {num_rounds} vong | {summary} | {res['elapsed']:.2f}s")
-        print(f"               File: {res['result_path']}")
+        print(f"  [{res['preset']:<11} | {label}] {num_rounds} vong | {summary} | {res['elapsed']:.2f}s")
+        print(f"                             File: {res['result_path']}")
     print("================================================================================")
 
 

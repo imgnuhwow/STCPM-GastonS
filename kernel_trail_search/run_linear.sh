@@ -1,14 +1,14 @@
 #!/bin/bash
 # ==============================================================================
-# Script tim vet TUYEN TINH 3 vong cho bo hoan vi Gaston-S
-# Doc tung khoi trang thai kernel trong kernel_states/Sbox_*.txt,
+# Script tim vet TUYEN TINH 3 vong cho cac bo tham so STCPM / Gaston-S
+# Doc tung khoi trang thai kernel trong kernel_states/<preset>/Sbox_*.txt,
 # ep cung mat na tuyen tinh stateend[0] va statestart[1] (dao chi so cot 63-i),
 # roi goi MiniZinc (Chuffed) giai song song.
 # ==============================================================================
 
 set -e
 
-MAX_JOBS=4
+MAX_JOBS=12
 
 function wait_for_slot {
     while [ "$(jobs -r | wc -l)" -ge "$MAX_JOBS" ]; do
@@ -18,11 +18,12 @@ function wait_for_slot {
 
 results_dir="$1"
 sboxnum="$2"
+preset="${3:-gaston_s}"
 nr=3
 
 run_dir="./${results_dir}/linear/rounds${nr}_sbox${sboxnum}"
 log_dir="${run_dir}/logs"
-kernel_file="kernel_states/Sbox_${sboxnum}.txt"
+kernel_file="kernel_states/${preset}/Sbox_${sboxnum}.txt"
 
 mkdir -p "$log_dir"
 

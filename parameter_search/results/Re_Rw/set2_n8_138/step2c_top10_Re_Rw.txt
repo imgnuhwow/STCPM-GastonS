@@ -1,0 +1,22 @@
+================================================================================================================
+  KET QUA TIM KIEM R_e = R_w - Bo 2 - Lop moi n8 = 138
+================================================================================================================
+  Tham so STCPM            : R_theta = (53, 1, 14, 1, 3, 9, 28, 43)
+  Kernel & 4-bit gan kernel: n6=11, n8=138, n10=1,684, n4=8
+  Buoc 1  (Golomb mod 64)  : 16,777,216 -> 5,116,800 bo
+  Buoc 2a (6-bit kernel)   : -> 293,610 bo (file: step2a_kernel_6bit.txt)
+  Buoc 2b (8-bit kernel)   : 8 cot = 0 | >= 7 cot = 43,066 bo (file: step2b_kernel_8bit.txt)
+  Buoc 2c (nhom B14 = 1)   : -> 4,480 bo (file: step2c_all_Re_Rw.txt)
+
+--- TOP 10 BO THAM SO R_e = R_w TOI UU NHAT (B14 = 1) ---
+   1. R_e = R_w = (0, 31, 36, 57, 54)  | 8b(B14=1, B15=44) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 10) | 4b_gan(minBc=18, tongBc=144)
+   2. R_e = R_w = (0, 55, 44, 48, 43)  | 8b(B14=1, B15=14) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 12) | 4b_gan(minBc=17, tongBc=138)
+   3. R_e = R_w = (0, 53, 46, 5, 33)   | 8b(B14=1, B15=14) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 17) | 4b_gan(minBc=17, tongBc=139)
+   4. R_e = R_w = (0, 11, 12, 7, 55)   | 8b(B14=1, B15=19) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 12) | 4b_gan(minBc=17, tongBc=140)
+   5. R_e = R_w = (0, 20, 46, 48, 13)  | 8b(B14=1, B15=20) | 10b(minC=8, minBc=17, B<=15= 0, B16= 0, B17= 11) | 4b_gan(minBc=17, tongBc=140)
+   6. R_e = R_w = (0, 29, 12, 11, 55)  | 8b(B14=1, B15=21) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 10) | 4b_gan(minBc=17, tongBc=142)
+   7. R_e = R_w = (0, 35, 52, 53, 9)   | 8b(B14=1, B15=21) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 10) | 4b_gan(minBc=17, tongBc=140)
+   8. R_e = R_w = (0, 41, 46, 30, 29)  | 8b(B14=1, B15=21) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 19) | 4b_gan(minBc=17, tongBc=138)
+   9. R_e = R_w = (0, 12, 1, 5, 55)    | 8b(B14=1, B15=21) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 20) | 4b_gan(minBc=17, tongBc=139)
+  10. R_e = R_w = (0, 44, 9, 16, 47)   | 8b(B14=1, B15=21) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 21) | 4b_gan(minBc=17, tongBc=141)
+================================================================================================================

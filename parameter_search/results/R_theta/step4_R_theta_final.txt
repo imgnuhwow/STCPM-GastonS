@@ -1,4 +1,4 @@
-
+C
   [LOP n8 = 137]
     - Tham so dau vao Buoc 4        : r = 1, s = 4, T = (1, 4, 10, 15, 41)
     - Chi so kernel & gan kernel    : n6 = 11, n8 = 137, n4 = 8
