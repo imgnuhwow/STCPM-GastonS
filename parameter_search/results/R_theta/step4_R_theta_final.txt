@@ -1,24 +1,45 @@
-C
+
   [LOP n8 = 137]
-    - Tham so dau vao Buoc 4        : r = 1, s = 4, T = (1, 4, 10, 15, 41)
+    - Da danh gia vet can        : 172 / 172 cap (1, s, T) tu Buoc 3c
     - Chi so kernel & gan kernel    : n6 = 11, n8 = 137, n4 = 8
-    - Sau Dinh ly 1 (loc u)         : con 34 / 64 gia tri: [1, 2, 3, 5, 6, 7, 10, 11, 12, 14, 16, 17, 20, 21, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 36, 37, 38, 43, 47, 51, 54, 57, 60, 61]
-    - Sau loc 4-bit (wb_ra = 14)    : con 19 gia tri: [2, 3, 7, 10, 12, 14, 16, 20, 21, 24, 28, 29, 32, 33, 37, 47, 51, 60, 61]
-    - Top 5 gia tri u tren 177 trang thai 6-bit (min_wb6, cot_4bit, cot_6bit, u): [(14, 68, 1680, 47), (14, 68, 1678, 21), (14, 68, 1673, 16), (14, 68, 1671, 20), (12, 68, 1674, 61)]
-    => BO HOAN CHINH R_theta        = (47, 1, 4, 1, 4, 10, 15, 41)
+    - Top 5 bo R_theta toi uu (min_wb6, cot_4b, d_diag, d15, cot_6b | khu trung +32):
+        #1: R_theta = (19, 1, 60, 9, 14, 20, 23, 47) | min_wb6=14, cot_4b=68, d_diag=17, d15=2, cot_6b=1678, so_u=22
+        #2: R_theta = (21, 1, 60, 9, 12, 18, 23, 49) | min_wb6=14, cot_4b=68, d_diag=17, d15=2, cot_6b=1676, so_u=21
+        #3: R_theta = (21, 1, 10, 9, 12, 18, 23, 49) | min_wb6=14, cot_4b=68, d_diag=17, d15=2, cot_6b=1643, so_u=23
+        #4: R_theta = (43, 1, 54, 9, 14, 20, 23, 47) | min_wb6=14, cot_4b=68, d_diag=17, d15=2, cot_6b=1643, so_u=21
+        #5: R_theta = (43, 1, 10, 9, 14, 20, 23, 47) | min_wb6=14, cot_4b=68, d_diag=17, d15=2, cot_6b=1639, so_u=25
+    - Chi tiet bo #1                : r = 1, s = 60, T = (9, 14, 20, 23, 47)
+    - Sau Dinh ly 1 (loc u)         : con 34 / 64 gia tri: [2, 4, 5, 6, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 23, 26, 29, 33, 37, 42, 43, 44, 47, 48, 49, 51, 52, 53, 54, 55, 56, 57, 59, 60]
+    - Sau loc 4-bit (wb_ra = 14)    : con 22 gia tri: [2, 9, 10, 13, 14, 15, 16, 17, 19, 20, 29, 33, 42, 43, 47, 48, 51, 52, 53, 55, 56, 60]
+    - Top 5 u cua bo #1 (177 trang thai 6-bit): [(14, 68, 1678, 19), (14, 68, 1676, 47), (14, 68, 1629, 17), (14, 67, 1635, 16), (14, 66, 1643, 43)]
+    => BO TOI UU NHAT LOP n8 = 137: R_theta = (19, 1, 60, 9, 14, 20, 23, 47)
 
   [LOP n8 = 138]
-    - Tham so dau vao Buoc 4        : r = 1, s = 14, T = (1, 3, 9, 28, 43)
+    - Da danh gia vet can        : 160 / 160 cap (1, s, T) tu Buoc 3c
     - Chi so kernel & gan kernel    : n6 = 11, n8 = 138, n4 = 8
-    - Sau Dinh ly 1 (loc u)         : con 35 / 64 gia tri: [1, 2, 3, 5, 7, 9, 10, 11, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 30, 31, 34, 36, 37, 39, 41, 45, 47, 49, 50, 51, 53, 55, 56, 59, 61]
-    - Sau loc 4-bit (wb_ra = 14)    : con 21 gia tri: [7, 9, 10, 11, 15, 16, 17, 22, 29, 31, 36, 37, 39, 41, 45, 49, 50, 51, 53, 55, 59]
-    - Top 5 gia tri u tren 183 trang thai 6-bit (min_wb6, cot_4bit, cot_6bit, u): [(14, 76, 1657, 53), (14, 76, 1653, 11), (14, 76, 1647, 51), (14, 73, 1619, 10), (12, 76, 1649, 55)]
-    => BO HOAN CHINH R_theta        = (53, 1, 14, 1, 3, 9, 28, 43)
+    - Top 5 bo R_theta toi uu (min_wb6, cot_4b, d_diag, d15, cot_6b | khu trung +32):
+        #1: R_theta = (11, 1, 38, 9, 24, 46, 48, 54) | min_wb6=16, cot_4b=76, d_diag=16, d15=1, cot_6b=1627, so_u=20
+        #2: R_theta = (51, 1, 26, 8, 23, 45, 47, 53) | min_wb6=16, cot_4b=76, d_diag=15, d15=3, cot_6b=1627, so_u=21
+        #3: R_theta = (11, 1, 38, 10, 25, 44, 50, 52) | min_wb6=16, cot_4b=76, d_diag=14, d15=2, cot_6b=1627, so_u=20
+        #4: R_theta = (53, 1, 26, 7, 22, 44, 46, 52) | min_wb6=16, cot_4b=76, d_diag=13, d15=1, cot_6b=1627, so_u=21
+        #5: R_theta = (11, 1, 26, 11, 26, 48, 50, 56) | min_wb6=16, cot_4b=76, d_diag=12, d15=2, cot_6b=1625, so_u=24
+    - Chi tiet bo #1                : r = 1, s = 38, T = (9, 24, 46, 48, 54)
+    - Sau Dinh ly 1 (loc u)         : con 35 / 64 gia tri: [2, 3, 4, 5, 6, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23, 24, 25, 29, 30, 37, 38, 39, 40, 41, 43, 44, 45, 47, 48, 49, 51, 53, 55, 59, 61]
+    - Sau loc 4-bit (wb_ra = 14)    : con 20 gia tri: [5, 6, 11, 13, 14, 15, 17, 19, 21, 29, 37, 41, 43, 45, 47, 48, 49, 51, 55, 59]
+    - Top 5 u cua bo #1 (181 trang thai 6-bit): [(16, 76, 1627, 11), (14, 76, 1623, 51), (12, 76, 1626, 21), (12, 76, 1626, 15), (12, 76, 1623, 55)]
+    => BO TOI UU NHAT LOP n8 = 138: R_theta = (11, 1, 38, 9, 24, 46, 48, 54)
 
   [LOP n8 = 140]
-    - Tham so dau vao Buoc 4        : r = 1, s = 36, T = (1, 5, 22, 36, 45)
+    - Da danh gia vet can        : 80 / 80 cap (1, s, T) tu Buoc 3c
     - Chi so kernel & gan kernel    : n6 = 11, n8 = 140, n4 = 7
-    - Sau Dinh ly 1 (loc u)         : con 34 / 64 gia tri: [3, 4, 7, 8, 9, 10, 12, 13, 15, 16, 17, 19, 21, 24, 28, 29, 30, 31, 32, 33, 35, 36, 39, 40, 43, 44, 45, 49, 50, 52, 53, 57, 59, 60]
-    - Sau loc 4-bit (wb_ra = 14)    : con 26 gia tri: [3, 4, 7, 8, 9, 12, 13, 15, 16, 17, 28, 29, 31, 32, 33, 35, 36, 40, 43, 45, 49, 52, 53, 57, 59, 60]
-    - Top 5 gia tri u tren 190 trang thai 6-bit (min_wb6, cot_4bit, cot_6bit, u): [(14, 56, 1840, 52), (14, 56, 1835, 57), (12, 56, 1837, 17), (12, 56, 1836, 36), (12, 56, 1836, 8)]
-    => BO HOAN CHINH R_theta        = (52, 1, 36, 1, 5, 22, 36, 45)
+    - Top 5 bo R_theta toi uu (min_wb6, cot_4b, d_diag, d15, cot_6b | khu trung +32):
+        #1: R_theta = (26, 1, 36, 6, 10, 27, 41, 50) | min_wb6=14, cot_4b=56, d_diag=10, d15=3, cot_6b=1839, so_u=26  <-- Gaston-S
+        #2: R_theta = (37, 1, 28, 6, 23, 27, 47, 56) | min_wb6=14, cot_4b=56, d_diag=10, d15=2, cot_6b=1839, so_u=26
+        #3: R_theta = (52, 1, 28, 5, 9, 26, 40, 49) | min_wb6=14, cot_4b=56, d_diag=9, d15=1, cot_6b=1837, so_u=27
+        #4: R_theta = (37, 1, 36, 5, 9, 26, 40, 49) | min_wb6=14, cot_4b=56, d_diag=9, d15=1, cot_6b=1836, so_u=26
+        #5: R_theta = (6, 1, 36, 5, 19, 28, 48, 52) | min_wb6=14, cot_4b=56, d_diag=8, d15=2, cot_6b=1839, so_u=26
+    - Chi tiet bo #1                : r = 1, s = 36, T = (6, 10, 27, 41, 50)
+    - Sau Dinh ly 1 (loc u)         : con 34 / 64 gia tri: [2, 3, 5, 6, 7, 9, 11, 14, 18, 19, 20, 21, 22, 23, 25, 26, 29, 30, 33, 34, 35, 39, 40, 42, 43, 47, 49, 50, 53, 54, 57, 58, 61, 62]
+    - Sau loc 4-bit (wb_ra = 14)    : con 26 gia tri: [2, 3, 5, 6, 7, 9, 11, 14, 18, 23, 25, 26, 29, 30, 33, 34, 35, 43, 47, 49, 50, 53, 54, 57, 58, 61]
+    - Top 5 u cua bo #1 (190 trang thai 6-bit): [(14, 56, 1839, 26), (14, 56, 1838, 57), (14, 56, 1837, 6), (14, 56, 1831, 11), (12, 56, 1835, 54)]
+    => BO TOI UU NHAT LOP n8 = 140: R_theta = (26, 1, 36, 6, 10, 27, 41, 50) (Gaston-S)

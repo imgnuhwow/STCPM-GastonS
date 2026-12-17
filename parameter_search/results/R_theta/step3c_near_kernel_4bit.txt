@@ -1,5 +1,11 @@
 
-=== Lop n8 = 137 | cuc tieu trang thai 4-bit = 8 (172 cap (1, s, T)) ===
+=== Lop n8 = 137 | cuc tieu 4-bit = 8 | 4 bo goc (8 lop tinh tien, tong 172 cap (1, s, T)) ===
+[Tom tat cac bo goc & anh guong]
+  Bo goc #1: (s = 60, T = (0, 3, 9, 14, 40) ) [18 dich +c] <-> guong: (s =  4, T = (0, 3, 27, 53, 58)) [24 dich +c]
+  Bo goc #2: (s = 54, T = (0, 3, 9, 14, 40) ) [20 dich +c] <-> guong: (s = 10, T = (0, 3, 27, 53, 58)) [24 dich +c]
+  Bo goc #3: (s = 10, T = (0, 3, 9, 14, 40) ) [20 dich +c] <-> guong: (s = 54, T = (0, 3, 27, 53, 58)) [24 dich +c]
+  Bo goc #4: (s =  4, T = (0, 3, 9, 14, 40) ) [18 dich +c] <-> guong: (s = 60, T = (0, 3, 27, 53, 58)) [24 dich +c]
+[Danh sach day du cac cap (1, s, T) hop le]
    1. (r = 1, s =  4, T = (1, 4, 10, 15, 41))
    2. (r = 1, s = 10, T = (1, 4, 10, 15, 41))
    3. (r = 1, s = 54, T = (1, 4, 28, 54, 59))
@@ -173,7 +179,13 @@
  171. (r = 1, s = 10, T = (25, 49, 52, 58, 63))
  172. (r = 1, s = 60, T = (25, 49, 52, 58, 63))
 
-=== Lop n8 = 138 | cuc tieu trang thai 4-bit = 8 (160 cap (1, s, T)) ===
+=== Lop n8 = 138 | cuc tieu 4-bit = 8 | 4 bo goc (8 lop tinh tien, tong 160 cap (1, s, T)) ===
+[Tom tat cac bo goc & anh guong]
+  Bo goc #1: (s = 50, T = (0, 2, 8, 27, 42) ) [18 dich +c] <-> guong: (s = 14, T = (0, 2, 24, 39, 58)) [20 dich +c]
+  Bo goc #2: (s = 38, T = (0, 2, 8, 27, 42) ) [22 dich +c] <-> guong: (s = 26, T = (0, 2, 24, 39, 58)) [20 dich +c]
+  Bo goc #3: (s = 26, T = (0, 2, 8, 27, 42) ) [22 dich +c] <-> guong: (s = 38, T = (0, 2, 24, 39, 58)) [20 dich +c]
+  Bo goc #4: (s = 14, T = (0, 2, 8, 27, 42) ) [18 dich +c] <-> guong: (s = 50, T = (0, 2, 24, 39, 58)) [20 dich +c]
+[Danh sach day du cac cap (1, s, T) hop le]
    1. (r = 1, s = 14, T = (1, 3, 9, 28, 43))
    2. (r = 1, s = 26, T = (1, 3, 9, 28, 43))
    3. (r = 1, s = 38, T = (1, 3, 9, 28, 43))
@@ -335,7 +347,11 @@
  159. (r = 1, s = 26, T = (21, 36, 55, 61, 63))
  160. (r = 1, s = 50, T = (21, 36, 55, 61, 63))
 
-=== Lop n8 = 140 | cuc tieu trang thai 4-bit = 7 (80 cap (1, s, T)) ===
+=== Lop n8 = 140 | cuc tieu 4-bit = 7 | 2 bo goc (4 lop tinh tien, tong 80 cap (1, s, T)) ===
+[Tom tat cac bo goc & anh guong]
+  Bo goc #1: (s = 36, T = (0, 4, 21, 35, 44)) [24 dich +c] <-> guong: (s = 28, T = (0, 4, 24, 33, 47)) [16 dich +c]
+  Bo goc #2: (s = 28, T = (0, 4, 21, 35, 44)) [24 dich +c] <-> guong: (s = 36, T = (0, 4, 24, 33, 47)) [16 dich +c]
+[Danh sach day du cac cap (1, s, T) hop le]
    1. (r = 1, s = 36, T = (1, 5, 22, 36, 45))
    2. (r = 1, s = 28, T = (1, 5, 25, 34, 48))
    3. (r = 1, s = 36, T = (1, 5, 25, 34, 48))
@@ -367,7 +383,7 @@
   29. (r = 1, s = 28, T = (5, 14, 28, 45, 49))
   30. (r = 1, s = 28, T = (5, 14, 34, 38, 55))
   31. (r = 1, s = 36, T = (5, 19, 28, 48, 52))
-  32. (r = 1, s = 36, T = (6, 10, 27, 41, 50))
+  32. (r = 1, s = 36, T = (6, 10, 27, 41, 50))  <-- Gaston-S
   33. (r = 1, s = 28, T = (6, 15, 35, 39, 56))
   34. (r = 1, s = 36, T = (6, 15, 35, 39, 56))
   35. (r = 1, s = 28, T = (6, 20, 29, 49, 53))

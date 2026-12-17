@@ -7,8 +7,8 @@ Lưu tại: D:/STCPM/Trien_Khai/weight_histogram/histogram_2d.py
 Đồ án tốt nghiệp - Chương 3 (Mục 3.1.3): Đánh giá biểu đồ trọng số bit 2 chiều.
 
 Ba bộ tham số đầu vào (từ kết quả Bước 4 - search_R_theta.py):
-  - Bộ 1 (Lớp mới n8 = 137)   : R_theta = (47, 1,  4, 1,  4, 10, 15, 41)
-  - Bộ 2 (Lớp mới n8 = 138)   : R_theta = (53, 1, 14, 1,  3,  9, 28, 43)
+  - Bộ 1 (Lớp mới n8 = 137)   : R_theta = (19, 1, 60, 9, 14, 20, 23, 47)
+  - Bộ 2 (Lớp mới n8 = 138)   : R_theta = (11, 1, 38, 9, 24, 46, 48, 54)
   - Bộ 3 (Gaston-S, n8 = 140) : R_theta = (26, 1, 36, 6, 10, 27, 41, 50)
 
 Phương pháp kết hợp (Định lý 8 + Meet-in-the-Middle + Vector hóa NumPy đa luồng):
@@ -29,8 +29,8 @@ import numpy as np
 
 # Danh sách 3 bộ tham số dùng chung cho cả histogram_2d.py và histogram_diff.py
 PARAMETER_SETS = [
-    ("Bộ 1 — Lớp mới n8 = 137", (47, 1, 4, 1, 4, 10, 15, 41)),
-    ("Bộ 2 — Lớp mới n8 = 138", (53, 1, 14, 1, 3, 9, 28, 43)),
+    ("Bộ 1 — Lớp mới n8 = 137", (19, 1, 60, 9, 14, 20, 23, 47)),
+    ("Bộ 2 — Lớp mới n8 = 138", (11, 1, 38, 9, 24, 46, 48, 54)),
     ("Bộ 3 — Gaston-S (n8 = 140)", (26, 1, 36, 6, 10, 27, 41, 50)),
 ]
 

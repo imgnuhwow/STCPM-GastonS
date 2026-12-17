@@ -2,8 +2,8 @@
 % Mo hinh quy hoach rang buoc (MiniZinc) tim vet VI SAI
 % Bo tham so: Bo 1 - Lop moi n8 = 137 + Top #1 R_e = R_w
 % Trang thai: 5 hang x 64 cot = 320 bit
-% Tham so   : R_e = R_w = (0, 31, 35, 10, 23)
-%             R_theta   = (47, 1, 4, 1, 4, 10, 15, 41)
+% Tham so   : R_e = R_w = (0, 23, 1, 16, 36)
+%             R_theta   = (19, 1, 60, 9, 14, 20, 23, 47)
 % Ghi chu   : Bang DDT cua S-box chi (5 bit) duoc noi vao cuoi file nay.
 % ==============================================================================
 include "globals.mzn";
@@ -39,7 +39,7 @@ constraint forall (r in 0..R, i in 0..wordsize-1) (
            prb[64*(r)+i]], DDT));
 
 % ------------------------------------------------------------------------------
-% 2. Tang dich vong rho_east voi R_e = (0, 31, 35, 10, 23)
+% 2. Tang dich vong rho_east voi R_e = (0, 23, 1, 16, 36)
 % ------------------------------------------------------------------------------
 constraint forall (r in 0..R-1) (
 let {
@@ -51,7 +51,7 @@ in Xor2(tmp,tmpb)
 
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,1,j] | j in 0..wordsize-1]),31),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,1,j] | j in 0..wordsize-1]),23),
     array [0..wordsize-1] of var 0..1:tmpb=array1d(0..wordsize-1,[state_east[r,1,j] | j in 0..wordsize-1])
 }
 in Xor2(tmp,tmpb)
@@ -59,7 +59,7 @@ in Xor2(tmp,tmpb)
 
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,2,j] | j in 0..wordsize-1]),35),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,2,j] | j in 0..wordsize-1]),1),
     array [0..wordsize-1] of var 0..1:tmpb=array1d(0..wordsize-1,[state_east[r,2,j] | j in 0..wordsize-1])
 }
 in Xor2(tmp,tmpb)
@@ -67,7 +67,7 @@ in Xor2(tmp,tmpb)
 
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,3,j] | j in 0..wordsize-1]),10),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,3,j] | j in 0..wordsize-1]),16),
     array [0..wordsize-1] of var 0..1:tmpb=array1d(0..wordsize-1,[state_east[r,3,j] | j in 0..wordsize-1])
 }
 in Xor2(tmp,tmpb)
@@ -75,7 +75,7 @@ in Xor2(tmp,tmpb)
 
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,4,j] | j in 0..wordsize-1]),23),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[stateend[r,4,j] | j in 0..wordsize-1]),36),
     array [0..wordsize-1] of var 0..1:tmpb=array1d(0..wordsize-1,[state_east[r,4,j] | j in 0..wordsize-1])
 }
 in Xor2(tmp,tmpb)
@@ -97,14 +97,14 @@ let {
 in Xor6(tmp,tmpb,tmpc,tmpd,tmpe,tmpf)
 );
 
-% E1 = Q = sum(Rot(Aj, t_j)) voi (t_0..t_4) = (1, 4, 10, 15, 41)
+% E1 = Q = sum(Rot(Aj, t_j)) voi (t_0..t_4) = (9, 14, 20, 23, 47)
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_east[r,0,j] | j in 0..wordsize-1]),1),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_east[r,1,j] | j in 0..wordsize-1]),4),
-    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_east[r,2,j] | j in 0..wordsize-1]),10),
-    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[state_east[r,3,j] | j in 0..wordsize-1]),15),
-    array [0..wordsize-1] of var 0..1:tmpe=RRot(array1d(0..wordsize-1,[state_east[r,4,j] | j in 0..wordsize-1]),41),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_east[r,0,j] | j in 0..wordsize-1]),9),
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_east[r,1,j] | j in 0..wordsize-1]),14),
+    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_east[r,2,j] | j in 0..wordsize-1]),20),
+    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[state_east[r,3,j] | j in 0..wordsize-1]),23),
+    array [0..wordsize-1] of var 0..1:tmpe=RRot(array1d(0..wordsize-1,[state_east[r,4,j] | j in 0..wordsize-1]),47),
     array [0..wordsize-1] of var 0..1:tmpf=array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1])
 }
 in Xor6(tmp,tmpb,tmpc,tmpd,tmpe,tmpf)
@@ -120,111 +120,111 @@ let {
 in Xor3(tmp,tmpb,tmpc)
 );
 
-% F_j = Rot(Q, t_j) + Rot(Q, (t_j + s) mod 64) voi s = 4
-% F0 (t_0 = 1, (t_0 + 4) mod 64 = 5)
+% F_j = Rot(Q, t_j) + Rot(Q, (t_j + s) mod 64) voi s = 60
+% F0 (t_0 = 9, (t_0 + 60) mod 64 = 5)
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),1),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),9),
     array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),5),
     array [0..wordsize-1] of var 0..1:tmpc=array1d(0..wordsize-1,[state_F[r,0,j] | j in 0..wordsize-1]),
 }
 in Xor3(tmp,tmpb,tmpc)
 );
 
-% F1 (t_1 = 4, (t_1 + 4) mod 64 = 8)
+% F1 (t_1 = 14, (t_1 + 60) mod 64 = 10)
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),4),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),8),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),14),
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),10),
     array [0..wordsize-1] of var 0..1:tmpc=array1d(0..wordsize-1,[state_F[r,1,j] | j in 0..wordsize-1]),
 }
 in Xor3(tmp,tmpb,tmpc)
 );
 
-% F2 (t_2 = 10, (t_2 + 4) mod 64 = 14)
+% F2 (t_2 = 20, (t_2 + 60) mod 64 = 16)
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),10),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),14),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),20),
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),16),
     array [0..wordsize-1] of var 0..1:tmpc=array1d(0..wordsize-1,[state_F[r,2,j] | j in 0..wordsize-1]),
 }
 in Xor3(tmp,tmpb,tmpc)
 );
 
-% F3 (t_3 = 15, (t_3 + 4) mod 64 = 19)
+% F3 (t_3 = 23, (t_3 + 60) mod 64 = 19)
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),15),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),23),
     array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),19),
     array [0..wordsize-1] of var 0..1:tmpc=array1d(0..wordsize-1,[state_F[r,3,j] | j in 0..wordsize-1]),
 }
 in Xor3(tmp,tmpb,tmpc)
 );
 
-% F4 (t_4 = 41, (t_4 + 4) mod 64 = 45)
+% F4 (t_4 = 47, (t_4 + 60) mod 64 = 43)
 constraint forall (r in 0..R-1) (
 let {
-    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),41),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),45),
+    array [0..wordsize-1] of var 0..1:tmp=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),47),
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,1,j] | j in 0..wordsize-1]),43),
     array [0..wordsize-1] of var 0..1:tmpc=array1d(0..wordsize-1,[state_F[r,4,j] | j in 0..wordsize-1]),
 }
 in Xor3(tmp,tmpb,tmpc)
 );
 
 % ------------------------------------------------------------------------------
-% 4. Cap nhat cac hang A_j (u = 47) ket hop tang dich rho_west -> vong r+1
+% 4. Cap nhat cac hang A_j (u = 19) ket hop tang dich rho_west -> vong r+1
 % ------------------------------------------------------------------------------
 % Hang 0 ((64 - 0) mod 64 = 0)
 constraint forall (r in 0..R-1) (
 let {
     array [0..wordsize-1] of var 0..1:tmp=array1d(0..wordsize-1,[state_east[r,0,j] | j in 0..wordsize-1]),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,0,j] | j in 0..wordsize-1]),47),
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,0,j] | j in 0..wordsize-1]),19),
     array [0..wordsize-1] of var 0..1:tmpd=array1d(0..wordsize-1,[statestart[r+1,0,j] | j in 0..wordsize-1])
 }
 in Xor4(tmp,tmpb,tmpc,tmpd)
 );
 
-% Hang 1 ((64 - 31) mod 64 = 33)
+% Hang 1 ((64 - 23) mod 64 = 41)
 constraint forall (r in 0..R-1) (
 let {
     array [0..wordsize-1] of var 0..1:tmp=array1d(0..wordsize-1,[state_east[r,1,j] | j in 0..wordsize-1]),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,1,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,1,j] | j in 0..wordsize-1]),33)
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,1,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,1,j] | j in 0..wordsize-1]),41)
 }
 in Xor4(tmp,tmpb,tmpc,tmpd)
 );
 
-% Hang 2 ((64 - 35) mod 64 = 29)
+% Hang 2 ((64 - 1) mod 64 = 63)
 constraint forall (r in 0..R-1) (
 let {
     array [0..wordsize-1] of var 0..1:tmp=array1d(0..wordsize-1,[state_east[r,2,j] | j in 0..wordsize-1]),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,2,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,2,j] | j in 0..wordsize-1]),29)
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,2,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,2,j] | j in 0..wordsize-1]),63)
 }
 in Xor4(tmp,tmpb,tmpc,tmpd)
 );
 
-% Hang 3 ((64 - 10) mod 64 = 54)
+% Hang 3 ((64 - 16) mod 64 = 48)
 constraint forall (r in 0..R-1) (
 let {
     array [0..wordsize-1] of var 0..1:tmp=array1d(0..wordsize-1,[state_east[r,3,j] | j in 0..wordsize-1]),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,3,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,3,j] | j in 0..wordsize-1]),54)
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,3,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,3,j] | j in 0..wordsize-1]),48)
 }
 in Xor4(tmp,tmpb,tmpc,tmpd)
 );
 
-% Hang 4 ((64 - 23) mod 64 = 41)
+% Hang 4 ((64 - 36) mod 64 = 28)
 constraint forall (r in 0..R-1) (
 let {
     array [0..wordsize-1] of var 0..1:tmp=array1d(0..wordsize-1,[state_east[r,4,j] | j in 0..wordsize-1]),
-    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,4,j] | j in 0..wordsize-1]),47),
-    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,4,j] | j in 0..wordsize-1]),41)
+    array [0..wordsize-1] of var 0..1:tmpb=RRot(array1d(0..wordsize-1,[state_E[r,2,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpc=RRot(array1d(0..wordsize-1,[state_F[r,4,j] | j in 0..wordsize-1]),19),
+    array [0..wordsize-1] of var 0..1:tmpd=RRot(array1d(0..wordsize-1,[statestart[r+1,4,j] | j in 0..wordsize-1]),28)
 }
 in Xor4(tmp,tmpb,tmpc,tmpd)
 );
@@ -434,7 +434,7 @@ constraint stateend[0,1,61] = 0;
 constraint stateend[0,1,62] = 0;
 constraint stateend[0,1,63] = 0;
 constraint stateend[0,2,0] = 0;
-constraint stateend[0,2,1] = 0;
+constraint stateend[0,2,1] = 1;
 constraint stateend[0,2,2] = 0;
 constraint stateend[0,2,3] = 0;
 constraint stateend[0,2,4] = 0;
@@ -458,7 +458,7 @@ constraint stateend[0,2,21] = 0;
 constraint stateend[0,2,22] = 0;
 constraint stateend[0,2,23] = 0;
 constraint stateend[0,2,24] = 0;
-constraint stateend[0,2,25] = 0;
+constraint stateend[0,2,25] = 1;
 constraint stateend[0,2,26] = 0;
 constraint stateend[0,2,27] = 0;
 constraint stateend[0,2,28] = 0;
@@ -468,7 +468,7 @@ constraint stateend[0,2,31] = 0;
 constraint stateend[0,2,32] = 0;
 constraint stateend[0,2,33] = 0;
 constraint stateend[0,2,34] = 0;
-constraint stateend[0,2,35] = 1;
+constraint stateend[0,2,35] = 0;
 constraint stateend[0,2,36] = 0;
 constraint stateend[0,2,37] = 0;
 constraint stateend[0,2,38] = 0;
@@ -494,7 +494,7 @@ constraint stateend[0,2,57] = 0;
 constraint stateend[0,2,58] = 0;
 constraint stateend[0,2,59] = 0;
 constraint stateend[0,2,60] = 0;
-constraint stateend[0,2,61] = 1;
+constraint stateend[0,2,61] = 0;
 constraint stateend[0,2,62] = 0;
 constraint stateend[0,2,63] = 0;
 constraint stateend[0,3,0] = 0;
@@ -507,13 +507,13 @@ constraint stateend[0,3,6] = 0;
 constraint stateend[0,3,7] = 0;
 constraint stateend[0,3,8] = 0;
 constraint stateend[0,3,9] = 0;
-constraint stateend[0,3,10] = 1;
+constraint stateend[0,3,10] = 0;
 constraint stateend[0,3,11] = 0;
 constraint stateend[0,3,12] = 0;
 constraint stateend[0,3,13] = 0;
 constraint stateend[0,3,14] = 0;
 constraint stateend[0,3,15] = 0;
-constraint stateend[0,3,16] = 0;
+constraint stateend[0,3,16] = 1;
 constraint stateend[0,3,17] = 0;
 constraint stateend[0,3,18] = 0;
 constraint stateend[0,3,19] = 0;
@@ -538,9 +538,9 @@ constraint stateend[0,3,37] = 0;
 constraint stateend[0,3,38] = 0;
 constraint stateend[0,3,39] = 0;
 constraint stateend[0,3,40] = 0;
-constraint stateend[0,3,41] = 1;
+constraint stateend[0,3,41] = 0;
 constraint stateend[0,3,42] = 0;
-constraint stateend[0,3,43] = 0;
+constraint stateend[0,3,43] = 1;
 constraint stateend[0,3,44] = 0;
 constraint stateend[0,3,45] = 0;
 constraint stateend[0,3,46] = 0;
@@ -610,21 +610,21 @@ constraint stateend[0,4,45] = 0;
 constraint stateend[0,4,46] = 0;
 constraint stateend[0,4,47] = 0;
 constraint stateend[0,4,48] = 0;
-constraint stateend[0,4,49] = 1;
+constraint stateend[0,4,49] = 0;
 constraint stateend[0,4,50] = 0;
 constraint stateend[0,4,51] = 0;
 constraint stateend[0,4,52] = 0;
 constraint stateend[0,4,53] = 0;
-constraint stateend[0,4,54] = 1;
+constraint stateend[0,4,54] = 0;
 constraint stateend[0,4,55] = 0;
 constraint stateend[0,4,56] = 0;
 constraint stateend[0,4,57] = 0;
 constraint stateend[0,4,58] = 0;
 constraint stateend[0,4,59] = 0;
-constraint stateend[0,4,60] = 0;
+constraint stateend[0,4,60] = 1;
 constraint stateend[0,4,61] = 0;
 constraint stateend[0,4,62] = 0;
-constraint stateend[0,4,63] = 0;
+constraint stateend[0,4,63] = 1;
 constraint statestart[1,0,0] = 0;
 constraint statestart[1,0,1] = 0;
 constraint statestart[1,0,2] = 0;
@@ -776,13 +776,13 @@ constraint statestart[1,2,19] = 0;
 constraint statestart[1,2,20] = 0;
 constraint statestart[1,2,21] = 0;
 constraint statestart[1,2,22] = 0;
-constraint statestart[1,2,23] = 0;
+constraint statestart[1,2,23] = 1;
 constraint statestart[1,2,24] = 0;
 constraint statestart[1,2,25] = 0;
 constraint statestart[1,2,26] = 0;
 constraint statestart[1,2,27] = 0;
 constraint statestart[1,2,28] = 0;
-constraint statestart[1,2,29] = 1;
+constraint statestart[1,2,29] = 0;
 constraint statestart[1,2,30] = 0;
 constraint statestart[1,2,31] = 0;
 constraint statestart[1,2,32] = 0;
@@ -808,7 +808,7 @@ constraint statestart[1,2,51] = 0;
 constraint statestart[1,2,52] = 0;
 constraint statestart[1,2,53] = 0;
 constraint statestart[1,2,54] = 0;
-constraint statestart[1,2,55] = 1;
+constraint statestart[1,2,55] = 0;
 constraint statestart[1,2,56] = 0;
 constraint statestart[1,2,57] = 0;
 constraint statestart[1,2,58] = 0;
@@ -816,7 +816,7 @@ constraint statestart[1,2,59] = 0;
 constraint statestart[1,2,60] = 0;
 constraint statestart[1,2,61] = 0;
 constraint statestart[1,2,62] = 0;
-constraint statestart[1,2,63] = 0;
+constraint statestart[1,2,63] = 1;
 constraint statestart[1,3,0] = 0;
 constraint statestart[1,3,1] = 0;
 constraint statestart[1,3,2] = 0;
@@ -828,7 +828,7 @@ constraint statestart[1,3,7] = 0;
 constraint statestart[1,3,8] = 0;
 constraint statestart[1,3,9] = 0;
 constraint statestart[1,3,10] = 0;
-constraint statestart[1,3,11] = 0;
+constraint statestart[1,3,11] = 1;
 constraint statestart[1,3,12] = 0;
 constraint statestart[1,3,13] = 0;
 constraint statestart[1,3,14] = 0;
@@ -838,7 +838,7 @@ constraint statestart[1,3,17] = 0;
 constraint statestart[1,3,18] = 0;
 constraint statestart[1,3,19] = 0;
 constraint statestart[1,3,20] = 0;
-constraint statestart[1,3,21] = 1;
+constraint statestart[1,3,21] = 0;
 constraint statestart[1,3,22] = 0;
 constraint statestart[1,3,23] = 0;
 constraint statestart[1,3,24] = 0;
@@ -865,13 +865,13 @@ constraint statestart[1,3,44] = 0;
 constraint statestart[1,3,45] = 0;
 constraint statestart[1,3,46] = 0;
 constraint statestart[1,3,47] = 0;
-constraint statestart[1,3,48] = 0;
+constraint statestart[1,3,48] = 1;
 constraint statestart[1,3,49] = 0;
 constraint statestart[1,3,50] = 0;
 constraint statestart[1,3,51] = 0;
 constraint statestart[1,3,52] = 0;
 constraint statestart[1,3,53] = 0;
-constraint statestart[1,3,54] = 1;
+constraint statestart[1,3,54] = 0;
 constraint statestart[1,3,55] = 0;
 constraint statestart[1,3,56] = 0;
 constraint statestart[1,3,57] = 0;
@@ -884,12 +884,12 @@ constraint statestart[1,3,63] = 0;
 constraint statestart[1,4,0] = 0;
 constraint statestart[1,4,1] = 0;
 constraint statestart[1,4,2] = 0;
-constraint statestart[1,4,3] = 1;
+constraint statestart[1,4,3] = 0;
 constraint statestart[1,4,4] = 0;
 constraint statestart[1,4,5] = 0;
 constraint statestart[1,4,6] = 0;
 constraint statestart[1,4,7] = 0;
-constraint statestart[1,4,8] = 1;
+constraint statestart[1,4,8] = 0;
 constraint statestart[1,4,9] = 0;
 constraint statestart[1,4,10] = 0;
 constraint statestart[1,4,11] = 0;
@@ -933,10 +933,10 @@ constraint statestart[1,4,48] = 0;
 constraint statestart[1,4,49] = 0;
 constraint statestart[1,4,50] = 0;
 constraint statestart[1,4,51] = 0;
-constraint statestart[1,4,52] = 0;
+constraint statestart[1,4,52] = 1;
 constraint statestart[1,4,53] = 0;
 constraint statestart[1,4,54] = 0;
-constraint statestart[1,4,55] = 0;
+constraint statestart[1,4,55] = 1;
 constraint statestart[1,4,56] = 0;
 constraint statestart[1,4,57] = 0;
 constraint statestart[1,4,58] = 0;

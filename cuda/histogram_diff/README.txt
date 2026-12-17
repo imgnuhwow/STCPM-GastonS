@@ -12,8 +12,8 @@ Tinh Hinh 3.2 (hieu bieu do trong so bit 2 chieu) giua:
 
 Chuong trinh cho phep chon BO THAM SO STCPM (L1) nao de so sanh voi Gaston (L2):
   - option = 3 (Mac dinh) : Bo 3 Gaston-S   (26, 1, 36, 6, 10, 27, 41, 50)
-  - option = 1            : Bo 1 moi n8=137 (47, 1,  4, 1,  4, 10, 15, 41)
-  - option = 2            : Bo 2 moi n8=138 (53, 1, 14, 1,  3,  9, 28, 43)
+  - option = 1            : Bo 1 moi n8=137 (19, 1, 60, 9, 14, 20, 23, 47)
+  - option = 2            : Bo 2 moi n8=138 (11, 1, 38, 9, 24, 46, 48, 54)
   - option = 0            : Chay CA 3 BO STCPM (1, 2, 3) so sanh voi Gaston
 
 Quy uoc dau trong Hinh 3.2 (L1 - L2):

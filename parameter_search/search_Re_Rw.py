@@ -7,8 +7,8 @@ Thu muc: D:/STCPM/Trien_Khai/parameter_search/search_Re_Rw.py
 
 Dau vao gom 3 bo tham so STCPM R_theta = (u, r, s, t0, t1, t2, t3, t4) thu duoc
 tu Giai doan 1 (search_R_theta.py):
-  1. Bo 1 - Lop moi n8 = 137    : (47, 1,  4, 1,  4, 10, 15, 41)
-  2. Bo 2 - Lop moi n8 = 138    : (53, 1, 14, 1,  3,  9, 28, 43)
+  1. Bo 1 - Lop moi n8 = 137    : (19, 1, 60, 9, 14, 20, 23, 47)
+  2. Bo 2 - Lop moi n8 = 138    : (11, 1, 38, 9, 24, 46, 48, 54)
   3. Bo 3 - Gaston-S (n8 = 140) : (26, 1, 36, 6, 10, 27, 41, 50)
 
 Cach chay (mac dinh chay ca 3 bo):
@@ -57,13 +57,13 @@ R_THETA_SETS = [
         "key": "1",
         "id": "set1_n8_137",
         "name": "Bo 1 - Lop moi n8 = 137",
-        "r_theta": (47, 1, 4, 1, 4, 10, 15, 41),
+        "r_theta": (19, 1, 60, 9, 14, 20, 23, 47),
     },
     {
         "key": "2",
         "id": "set2_n8_138",
         "name": "Bo 2 - Lop moi n8 = 138",
-        "r_theta": (53, 1, 14, 1, 3, 9, 28, 43),
+        "r_theta": (11, 1, 38, 9, 24, 46, 48, 54),
     },
     {
         "key": "3",

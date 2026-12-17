@@ -41,8 +41,8 @@ cua bo tron STCPM 5x64 bit.
   Trong do (tat ca deu co mac dinh, tuong thich ban goc chi can 2 tham so):
     * w_start, w_end : khoang w_in (1..10, mac dinh 1..7)
     * param_id       : bo tham so R_theta (mac dinh 3 = Gaston-S):
-                         1 = Lop moi n8=137 : (47, 1,  4, 1,  4, 10, 15, 41)
-                         2 = Lop moi n8=138 : (53, 1, 14, 1,  3,  9, 28, 43)
+                         1 = Lop moi n8=137 : (19, 1, 60, 9, 14, 20, 23, 47)
+                         2 = Lop moi n8=138 : (11, 1, 38, 9, 24, 46, 48, 54)
                          3 = Gaston-S       : (26, 1, 36, 6, 10, 27, 41, 50)
     * max_wo         : nguong w_out toi da (6..32, mac dinh 23)
 

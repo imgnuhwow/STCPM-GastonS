@@ -84,6 +84,44 @@ def canonical_affine_T(T: tuple[int, ...]) -> tuple[int, ...]:
     return best
 
 
+def canonical_translation_T(T: tuple[int, ...]) -> tuple[int, ...]:
+    """Chuan hoa tinh tien T theo (x - t) mod 64 (co dinh moc t0 = 0)."""
+    return min(tuple(sorted((x - t) & 63 for x in T)) for t in T)
+
+
+def canonical_mirror_T(T: tuple[int, ...]) -> tuple[int, ...]:
+    """Chuan hoa guong T <-> (-T) mod 64 ket hop tinh tien."""
+    return min(
+        canonical_translation_T(T),
+        canonical_translation_T(tuple((-x) & 63 for x in T)),
+    )
+
+
+def canonical_mirror_sT(s_val: int, T: tuple[int, ...]) -> tuple[int, tuple[int, ...]]:
+    """Chuan hoa guong cap (s, T) <-> (-s, -T) mod 64 ket hop tinh tien."""
+    return min(
+        (s_val & 63, canonical_translation_T(T)),
+        ((-s_val) & 63, canonical_translation_T(tuple((-x) & 63 for x in T))),
+    )
+
+
+def canonical_shift32_T(T: tuple[int, ...]) -> tuple[int, ...]:
+    """Khu trung lap T va T + 32 (cho cung do lech tuong doi 2c mod 64 trong Step 4)."""
+    return min(T, tuple(sorted((x + 32) & 63 for x in T)))
+
+
+def min_dist_diag_to_01(T: tuple[int, ...], r: int = 1) -> int:
+    """Khoang cach vong tron nho nhat tu 5 do lech duong cheo (2*t_i mod 64) toi {0, r}."""
+    diag = {(2 * t) & 63 for t in T}
+    return min(min((x - p) & 63, (p - x) & 63) for x in diag for p in (0, r & 63))
+
+
+def min_dist_sums15_to_01(T: tuple[int, ...], r: int = 1) -> int:
+    """Khoang cach vong tron nho nhat tu 15 tong (t_i + t_j mod 64) toi {0, r}."""
+    sums15 = {(T[i] + T[j]) & 63 for i in range(5) for j in range(i, 5)}
+    return min(min((x - p) & 63, (p - x) & 63) for x in sums15 for p in (0, r & 63))
+
+
 def stcpm_apply(rows: tuple[int, ...], u: int, r: int, s: int, T: tuple[int, ...]) -> tuple[int, ...]:
     """
     Ap dung bo tron chan le cot sinh doi doi xung STCPM:
@@ -418,21 +456,30 @@ def count_8bit_kernel(T: tuple[int, ...]) -> int:
     return len(seen8)
 
 
-def _worker_8bit(chunk: list[tuple[int, ...]]) -> list[tuple[int, tuple[int, ...]]]:
-    return [(count_8bit_kernel(T), T) for T in chunk]
+def _worker_8bit(chunk: list[tuple[int, ...]]) -> list[tuple[tuple[int, ...], int]]:
+    return [(T, count_8bit_kernel(T)) for T in chunk]
 
 
 def step3b_filter_8bit_kernel(cand_11_clean: list[tuple[tuple[int, ...], int, list[int]]], n_workers: int):
-    """Dieu phoi dem trang thai 8-bit trong kernel song song da tien trinh."""
+    """Dieu phoi dem trang thai 8-bit trong kernel song song da tien trinh (dung bat bien tinh tien)."""
     T_only = [x[0] for x in cand_11_clean]
-    chunk_size = max(1, (len(T_only) + n_workers * 4 - 1) // (n_workers * 4))
-    chunks = [T_only[i : i + chunk_size] for i in range(0, len(T_only), chunk_size)]
+    rep_by_tr: dict[tuple[int, ...], tuple[int, ...]] = {}
+    for T in T_only:
+        tr = canonical_translation_T(T)
+        if tr not in rep_by_tr:
+            rep_by_tr[tr] = T
 
-    results_8bit: list[tuple[int, tuple[int, ...]]] = []
+    reps = list(rep_by_tr.values())
+    chunk_size = max(1, (len(reps) + n_workers * 4 - 1) // (n_workers * 4))
+    chunks = [reps[i : i + chunk_size] for i in range(0, len(reps), chunk_size)]
+
+    n8_by_tr: dict[tuple[int, ...], int] = {}
     with ProcessPoolExecutor(max_workers=n_workers) as ex:
         for res_chunk in ex.map(_worker_8bit, chunks):
-            results_8bit.extend(res_chunk)
-    return results_8bit
+            for rep_T, n8 in res_chunk:
+                n8_by_tr[canonical_translation_T(rep_T)] = n8
+
+    return [(n8_by_tr[canonical_translation_T(T)], T) for T in T_only]
 
 
 # ==============================================================================
@@ -576,14 +623,27 @@ def step3c_filter_4bit_near_kernel(
     items_4bit: list[tuple[tuple[int, ...], list[int]]],
     n_workers: int,
 ) -> list[tuple[int, tuple[int, ...], int]]:
-    """Dieu phoi dem trang thai 4-bit gan kernel song song da tien trinh."""
-    c4_size = max(1, (len(items_4bit) + n_workers * 4 - 1) // (n_workers * 4))
-    chunks_4 = [items_4bit[i : i + c4_size] for i in range(0, len(items_4bit), c4_size)]
+    """Dieu phoi dem trang thai 4-bit gan kernel song song da tien trinh (dung bat bien tinh tien)."""
+    s_union_by_tr: dict[tuple[int, ...], set[int]] = {}
+    for T, s_list in items_4bit:
+        tr = canonical_translation_T(T)
+        s_union_by_tr.setdefault(tr, set()).update(s_list)
 
-    results_4bit: list[tuple[int, tuple[int, ...], int]] = []
+    unique_items = [(tr, sorted(sv_set)) for tr, sv_set in sorted(s_union_by_tr.items())]
+    c4_size = max(1, (len(unique_items) + n_workers * 4 - 1) // (n_workers * 4))
+    chunks_4 = [unique_items[i : i + c4_size] for i in range(0, len(unique_items), c4_size)]
+
+    n4_cache: dict[tuple[tuple[int, ...], int], int] = {}
     with ProcessPoolExecutor(max_workers=n_workers) as ex:
         for res_chunk in ex.map(_worker_4bit_exact, chunks_4):
-            results_4bit.extend(res_chunk)
+            for n4, tr, sv in res_chunk:
+                n4_cache[(tr, sv)] = n4
+
+    results_4bit: list[tuple[int, tuple[int, ...], int]] = []
+    for T, s_list in items_4bit:
+        tr = canonical_translation_T(T)
+        for sv in s_list:
+            results_4bit.append((n4_cache[(tr, sv)], T, sv))
     return results_4bit
 
 
@@ -720,6 +780,32 @@ def step4_filter_param_u(T: tuple[int, ...], s: int, s15_mask: int, r: int = 1):
     return valid_u, u_pass_4bit, len(st4), len(st6), u_scores
 
 
+def _worker_step4(
+    chunk: list[tuple[tuple[int, ...], int, int]],
+) -> list[tuple[tuple[int, ...], int, list[int], list[int], int, int, list[tuple[int, int, int, int]]]]:
+    out = []
+    for T_tup, sv, s15_mask in chunk:
+        valid_u, u_pass4, n_st4, n_st6, u_scores = step4_filter_param_u(T_tup, sv, s15_mask, r=1)
+        out.append((T_tup, sv, valid_u, u_pass4, n_st4, n_st6, u_scores))
+    return out
+
+
+def step4_search_all_u(
+    cands: list[tuple[tuple[int, ...], int, int]],
+    n_workers: int,
+) -> list[tuple[tuple[int, ...], int, list[int], list[int], int, int, list[tuple[int, int, int, int]]]]:
+    """Danh gia vet can Buoc 4 cho toan bo cac bo (1, s, T) toi uu tu Buoc 3c."""
+    if not cands:
+        return []
+    chunk_size = max(1, (len(cands) + n_workers * 4 - 1) // (n_workers * 4))
+    chunks = [cands[i : i + chunk_size] for i in range(0, len(cands), chunk_size)]
+    results = []
+    with ProcessPoolExecutor(max_workers=n_workers) as ex:
+        for res_chunk in ex.map(_worker_step4, chunks):
+            results.extend(res_chunk)
+    return results
+
+
 # ==============================================================================
 # HAM CHINH: CHAY TUAN TU 4 BUOC & LUU KET QUA TUNG BUOC
 # ==============================================================================
@@ -809,19 +895,45 @@ def main() -> None:
 
     print(f"  -> Hoan tat Buoc 3b trong {time.perf_counter() - t_b3b:.2f} giay!", flush=True)
     print("  -> Cac muc so trang thai 8-bit trong kernel (phan theo lop tuong duong afin):", flush=True)
-    for n8_val in sorted(by_n8):
-        reps = sorted(aff_by_n8[n8_val])
-        print(f"     * n8 = {n8_val:3d} : {len(by_n8[n8_val]):4d} bo T | Dai dien afin: {reps}", flush=True)
 
     file_3b = os.path.join(out_dir, "step3b_kernel_8bit.txt")
     with open(file_3b, "w", encoding="utf-8", newline="\n") as f:
         for n8_val in sorted(by_n8):
-            f.write(
-                f"\n=== Lop n8 = {n8_val} ({len(by_n8[n8_val])} bo T) | "
-                f"Dai dien afin: {sorted(aff_by_n8[n8_val])} ===\n"
+            T_list = by_n8[n8_val]
+            by_tr: dict[tuple[int, ...], list[tuple[int, ...]]] = {}
+            for T_tup in T_list:
+                by_tr.setdefault(canonical_translation_T(T_tup), []).append(T_tup)
+
+            mir_groups: dict[tuple[int, ...], list[tuple[int, ...]]] = {}
+            for tr in sorted(by_tr):
+                mir_groups.setdefault(canonical_mirror_T(tr), []).append(tr)
+
+            n_tr = len(by_tr)
+            n_mir = len(mir_groups)
+            reps = sorted(aff_by_n8[n8_val])
+            print(
+                f"     * n8 = {n8_val:3d} : {n_tr:2d} lop tinh tien ({n_mir:2d} cap guong, {len(T_list):4d} bo T) "
+                f"| Dai dien afin: {reps}",
+                flush=True,
             )
-            for idx, T_tup in enumerate(by_n8[n8_val], 1):
-                f.write(f"{idx:4d}. T = {T_tup} | s = {meta_map[T_tup][1]}\n")
+            f.write(
+                f"\n=== Lop n8 = {n8_val} ({n_tr} lop tinh tien | {n_mir} cap guong | tong {len(T_list)} bo T) "
+                f"| Dai dien afin: {reps} ===\n"
+            )
+
+            idx_3b = 0
+            for mir_rep in sorted(mir_groups):
+                trs = sorted(mir_groups[mir_rep])
+                for pos, tr in enumerate(trs):
+                    idx_3b += 1
+                    shifts = by_tr[tr]
+                    best_rep = max(shifts, key=lambda x: (len(meta_map[x][1]), tuple(-v for v in x)))
+                    s_union = sorted({sv for x in shifts for sv in meta_map[x][1]})
+                    tag = "[goc]" if pos == 0 else "[guong]"
+                    f.write(
+                        f"{idx_3b:3d}. {tag:7s} T_goc = {str(tr):20s} | {len(shifts):2d} dich +c "
+                        f"| dai dien = {str(best_rep):20s} | s = {s_union}\n"
+                    )
 
     # BUOC 3c: LOC 4-BIT GAN KERNEL
     print(
@@ -843,48 +955,127 @@ def main() -> None:
             min4 = min(x[0] for x in sub)
             cands = sorted((T, sv) for n4, T, sv in sub if n4 == min4)
             best_by_n8[n8_val] = (min4, cands)
+
+            tr_groups: dict[tuple[int, tuple[int, ...]], list[tuple[tuple[int, ...], int]]] = {}
+            mir_st_groups: dict[tuple[int, tuple[int, ...]], list[tuple[int, tuple[int, ...]]]] = {}
+            for T_tup, sv in cands:
+                tr_key = (sv, canonical_translation_T(T_tup))
+                tr_groups.setdefault(tr_key, []).append((T_tup, sv))
+            for tr_key in sorted(tr_groups):
+                sv, tr = tr_key
+                mir_st_groups.setdefault(canonical_mirror_sT(sv, tr), []).append(tr_key)
+
+            n_tr_4 = len(tr_groups)
+            n_mir_4 = len(mir_st_groups)
             f.write(
-                f"\n=== Lop n8 = {n8_val} | cuc tieu trang thai 4-bit = {min4} "
-                f"({len(cands)} cap (1, s, T)) ===\n"
+                f"\n=== Lop n8 = {n8_val} | cuc tieu 4-bit = {min4} | {n_mir_4} bo goc "
+                f"({n_tr_4} lop tinh tien, tong {len(cands)} cap (1, s, T)) ===\n"
             )
+            f.write("[Tom tat cac bo goc & anh guong]\n")
+            ordered_groups = sorted(
+                (sorted(members, key=lambda x: (x[1], -x[0])) for members in mir_st_groups.values()),
+                key=lambda grp: (grp[0][1], -grp[0][0]),
+            )
+            for g_idx, members in enumerate(ordered_groups, 1):
+                sv0, tr0 = members[0]
+                if len(members) == 2:
+                    sv1, tr1 = members[1]
+                    f.write(
+                        f"  Bo goc #{g_idx}: (s = {sv0:2d}, T = {str(tr0):18s}) [{len(tr_groups[members[0]]):2d} dich +c] "
+                        f"<-> guong: (s = {sv1:2d}, T = {str(tr1):18s}) [{len(tr_groups[members[1]]):2d} dich +c]\n"
+                    )
+                else:
+                    f.write(
+                        f"  Bo goc #{g_idx}: (s = {sv0:2d}, T = {str(tr0):18s}) [{len(tr_groups[members[0]]):2d} dich +c]\n"
+                    )
+
+            f.write("[Danh sach day du cac cap (1, s, T) hop le]\n")
             for idx, (T_tup, sv) in enumerate(cands, 1):
-                f.write(f"{idx:4d}. (r = 1, s = {sv:2d}, T = {T_tup})\n")
+                mark = "  <-- Gaston-S" if (sv == 36 and T_tup == (6, 10, 27, 41, 50)) else ""
+                f.write(f"{idx:4d}. (r = 1, s = {sv:2d}, T = {T_tup}){mark}\n")
 
     print(f"  -> Cac bo (1, s, T) toi uu sau Buoc 3c (day du luu tai {os.path.basename(file_3c)}):", flush=True)
     for n8_val in (137, 138, 140):
         min4, cands = best_by_n8[n8_val]
-        print(f"     * Lop n8 = {n8_val} -> cuc tieu 4-bit = {min4} (co {len(cands)} cap (1, s, T)):", flush=True)
+        n_tr_4 = len({(sv, canonical_translation_T(T_tup)) for T_tup, sv in cands})
+        n_mir_4 = len({canonical_mirror_sT(sv, T_tup) for T_tup, sv in cands})
+        print(
+            f"     * Lop n8 = {n8_val} -> cuc tieu 4-bit = {min4} "
+            f"({n_mir_4} bo goc, {n_tr_4} lop tinh tien, {len(cands)} cap (1, s, T)):",
+            flush=True,
+        )
         for T_tup, sv in cands[:5]:
             print(f"       - (r = 1, s = {sv:2d}, T = {T_tup})", flush=True)
 
-    # BUOC 4: LOC THAM SO u
+    # BUOC 4: LOC THAM SO u (VET CAN TOAN BO CAC UNG VIEN BUOC 3c)
     print(
-        "\n[BUOC 4] Loc tham so u (Dinh ly 1 + phan tan cot 4-bit, 6-bit)...",
+        "\n[BUOC 4] Loc tham so u vet can tren toan bo ung vien Buoc 3c (Dinh ly 1 + phan tan cot 4-bit, 6-bit)...",
         flush=True,
     )
     t_b4 = time.perf_counter()
 
-    showcase = [
-        (f"LOP n8 = {n8_val}", best_by_n8[n8_val][1][0][0], best_by_n8[n8_val][1][0][1], n8_val, best_by_n8[n8_val][0])
-        for n8_val in (137, 138, 140)
-    ]
-
     file_4 = os.path.join(out_dir, "step4_R_theta_final.txt")
     with open(file_4, "w", encoding="utf-8", newline="\n") as f:
-        for label, T_tup, sv, n8_val, n4_val in showcase:
-            s15_mask = meta_map[T_tup][0]
-            valid_u, u_pass4, n_st4, n_st6, u_scores = step4_filter_param_u(T_tup, sv, s15_mask, r=1)
-            best_u = u_scores[0][3] if u_scores else valid_u[0]
+        for n8_val in (137, 138, 140):
+            n4_val, cands = best_by_n8[n8_val]
+            step4_input = [(T_tup, sv, meta_map[T_tup][0]) for T_tup, sv in cands]
+            raw_results = step4_search_all_u(step4_input, n_workers)
+            valid_results = [res for res in raw_results if res[6]]
+            valid_results.sort(
+                key=lambda res: (
+                    res[6][0][0],
+                    res[6][0][1],
+                    min_dist_diag_to_01(res[0]),
+                    min_dist_sums15_to_01(res[0]),
+                    res[6][0][2],
+                    len(res[3]),
+                    tuple(-v for v in res[0]),
+                    -res[1],
+                ),
+                reverse=True,
+            )
+
+            seen_shift32: set[tuple[int, tuple[int, ...]]] = set()
+            top5_distinct = []
+            for res in valid_results:
+                key32 = (res[1], canonical_shift32_T(res[0]))
+                if key32 not in seen_shift32:
+                    seen_shift32.add(key32)
+                    top5_distinct.append(res)
+                    if len(top5_distinct) == 5:
+                        break
+
+            win_T, win_sv, win_valid_u, win_u_pass4, _, win_nst6, win_scores = valid_results[0]
+            best_u = win_scores[0][3]
+            win_r_theta = (best_u, 1, win_sv, win_T[0], win_T[1], win_T[2], win_T[3], win_T[4])
+            gs_tag = " (Gaston-S)" if win_r_theta == (26, 1, 36, 6, 10, 27, 41, 50) else ""
 
             lines = [
-                f"\n  [{label}]",
-                f"    - Tham so dau vao Buoc 4        : r = 1, s = {sv}, T = {T_tup}",
+                f"\n  [LOP n8 = {n8_val}]",
+                f"    - Da danh gia vet can        : {len(cands)} / {len(cands)} cap (1, s, T) tu Buoc 3c",
                 f"    - Chi so kernel & gan kernel    : n6 = 11, n8 = {n8_val}, n4 = {n4_val}",
-                f"    - Sau Dinh ly 1 (loc u)         : con {len(valid_u)} / 64 gia tri: {valid_u}",
-                f"    - Sau loc 4-bit (wb_ra = 14)    : con {len(u_pass4)} gia tri: {u_pass4}",
-                f"    - Top 5 gia tri u tren {n_st6} trang thai 6-bit (min_wb6, cot_4bit, cot_6bit, u): {u_scores[:5]}",
-                f"    => BO HOAN CHINH R_theta        = ({best_u}, 1, {sv}, {T_tup[0]}, {T_tup[1]}, {T_tup[2]}, {T_tup[3]}, {T_tup[4]})",
+                f"    - Top 5 bo R_theta toi uu (min_wb6, cot_4b, d_diag, d15, cot_6b | khu trung +32):",
             ]
+            for rank, (T_r, sv_r, _, pass4_r, _, _, scores_r) in enumerate(top5_distinct, 1):
+                m6, c4, c6, u_r = scores_r[0]
+                dd_r = min_dist_diag_to_01(T_r)
+                d15_r = min_dist_sums15_to_01(T_r)
+                r_theta_r = (u_r, 1, sv_r, T_r[0], T_r[1], T_r[2], T_r[3], T_r[4])
+                r_tag = "  <-- Gaston-S" if r_theta_r == (26, 1, 36, 6, 10, 27, 41, 50) else ""
+                lines.append(
+                    f"        #{rank}: R_theta = {r_theta_r} | "
+                    f"min_wb6={m6}, cot_4b={c4}, d_diag={dd_r}, d15={d15_r}, cot_6b={c6}, so_u={len(pass4_r)}{r_tag}"
+                )
+            lines.extend(
+                [
+                    f"    - Chi tiet bo #1                : r = 1, s = {win_sv}, T = {win_T}",
+                    f"    - Sau Dinh ly 1 (loc u)         : con {len(win_valid_u)} / 64 gia tri: {win_valid_u}",
+                    f"    - Sau loc 4-bit (wb_ra = 14)    : con {len(win_u_pass4)} gia tri: {win_u_pass4}",
+                    f"    - Top 5 u cua bo #1 ({win_nst6} trang thai 6-bit): {win_scores[:5]}",
+                    f"    => BO TOI UU NHAT LOP n8 = {n8_val}: R_theta = {win_r_theta}{gs_tag}",
+                ]
+            )
+
             for ln in lines:
                 print(ln, flush=True)
                 f.write(ln + "\n")

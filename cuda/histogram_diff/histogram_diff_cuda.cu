@@ -12,8 +12,8 @@
  *      B_i = A_i ^ (E <<< 23)   voi moi i = 0..4
  *
  * 2. LUA CHON BO THAM SO L1 — GASTON-S (STCPM) DE SO SANH VOI GASTON:
- *      - option = 1 : Bo 1 (Lop moi n8 = 137)   : (47, 1,  4, 1,  4, 10, 15, 41) vs Gaston
- *      - option = 2 : Bo 2 (Lop moi n8 = 138)   : (53, 1, 14, 1,  3,  9, 28, 43) vs Gaston
+ *      - option = 1 : Bo 1 (Lop moi n8 = 137)   : (19, 1, 60, 9, 14, 20, 23, 47) vs Gaston
+ *      - option = 2 : Bo 2 (Lop moi n8 = 138)   : (11, 1, 38, 9, 24, 46, 48, 54) vs Gaston
  *      - option = 3 : Bo 3 (Gaston-S, n8 = 140) : (26, 1, 36, 6, 10, 27, 41, 50) vs Gaston [Mac dinh]
  *      - option = 0 : Chay CA 3 BO (Bo 1, Bo 2, Bo 3) lan luot so sanh voi Gaston
  *
@@ -98,8 +98,8 @@ typedef struct {
 } MixerModel;
 
 static const MixerModel MODELS[NUM_MODELS] = {
-    {"Bo 1 (STCPM n8=137)",  "Bo 1 - STCPM moi (n8 = 137)",        0, 47, 1,  4, { 1,  4, 10, 15, 41}},
-    {"Bo 2 (STCPM n8=138)",  "Bo 2 - STCPM moi (n8 = 138)",        0, 53, 1, 14, { 1,  3,  9, 28, 43}},
+    {"Bo 1 (STCPM n8=137)",  "Bo 1 - STCPM moi (n8 = 137)",        0, 19, 1, 60, { 9, 14, 20, 23, 47}},
+    {"Bo 2 (STCPM n8=138)",  "Bo 2 - STCPM moi (n8 = 138)",        0, 11, 1, 38, { 9, 24, 46, 48, 54}},
     {"Bo 3 (Gaston-S)",      "Bo 3 - Gaston-S (STCPM n8 = 140)",   0, 26, 1, 36, { 6, 10, 27, 41, 50}},
     {"Gaston (TCPM goc)",    "Gaston (bo tron TCPM goc)",          1, 23, 1, 18, {25, 32, 52, 60, 63}},
 };

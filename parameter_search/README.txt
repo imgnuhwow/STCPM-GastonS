@@ -55,7 +55,7 @@ B. search_Re_Rw.py (2 buoc chinh - chay cho ca 3 bo R_theta tu Giai doan 1):
     (voi <bo> = set1_n8_137 | set2_n8_138 | gaston_s)
 
   3 cap tham so Top #1 nhom B14 = 1 (chuan dich vong phai rotr64):
-    - set1_n8_137 : R_theta = (47, 1,  4, 1,  4, 10, 15, 41) | R_e = R_w = (0, 31, 35, 10, 23)
-    - set2_n8_138 : R_theta = (53, 1, 14, 1,  3,  9, 28, 43) | R_e = R_w = (0, 31, 36, 57, 54)
+    - set1_n8_137 : R_theta = (19, 1, 60, 9, 14, 20, 23, 47) | R_e = R_w = (0, 23, 1, 16, 36)
+    - set2_n8_138 : R_theta = (11, 1, 38, 9, 24, 46, 48, 54) | R_e = R_w = (0, 43, 44, 26, 33)
     - gaston_s    : R_theta = (26, 1, 36, 6, 10, 27, 41, 50) | R_e = R_w = (0, 61, 49, 13, 19)
 ================================================================================
