@@ -1,0 +1,331 @@
+========================================================================================================================
+  TỔNG HỢP TẤT CẢ KÝ HIỆU VÀ CÁCH TÍNH TRONG QUÁ TRÌNH TÌM THAM SỐ R_theta VÀ R_e = R_w (STCPM)
+========================================================================================================================
+Tài liệu tham chiếu trực tiếp cho hai script và toàn bộ thư mục kết quả trong parameter_search/:
+  - Giai đoạn 1 (Tìm R_theta) : search_R_theta.py  -> results/R_theta/step3a..step4_*.txt
+  - Giai đoạn 2 (Tìm R_e = R_w): search_Re_Rw.py   -> results/Re_Rw/<bo>/step2a..step2c_*.txt, summary_comparison.txt
+
+
+========================================================================================================================
+PHẦN 1: THAM SỐ CƠ BẢN & PHÂN BIỆT CHỈ SỐ NHÁNH BIT (B_b) VỚI CHỈ SỐ NHÁNH CỘT (B_c)
+========================================================================================================================
+1. Kích thước trạng thái & tầng tuyến tính:
+   - m = 5 hàng, n = 64 cột (mỗi trạng thái có 5 x 64 = 320 bit).
+   - Tầng tuyến tính:  L = rho_west o theta o rho_east   (ký hiệu trên mảng kết quả: R_w = R_e).
+   - Trong đó:
+       * theta    : P = XOR_{i=0..4} A_i;  E = P ^ (P <<< r);
+                    Q = XOR_{i=0..4} (A_i <<< t_i);  F = Q ^ (Q <<< s);
+                    A'_i = A_i ^ ((E ^ (F <<< t_i)) <<< u)   (xác định hoàn toàn bởi R_theta).
+       * rho_east : dịch vòng trái hàng thứ i đi e_i bit  -> XÁC ĐỊNH vị trí cột ĐẦU VÀO trước theta.
+       * rho_west : dịch vòng trái hàng thứ i đi w_i bit  -> XÁC ĐỊNH vị trí cột ĐẦU RA sau theta.
+       * Theo tính đối xứng hai đầu, chọn R_e = R_w = (e_0, e_1, e_2, e_3, e_4) với quy ước chuẩn hóa e_0 = 0.
+
+2. Bộ tham số hoàn chỉnh:
+   - R_theta = (u, r, s, t_0, t_1, t_2, t_3, t_4)
+       * T = (t_0, t_1, t_2, t_3, t_4) : 5 hằng số dịch vòng theo cột/hàng (0 <= t_0 < t_1 < t_2 < t_3 < t_4 < 64).
+       * r = 1                         : độ dịch vòng cố định thứ nhất (r != 0).
+       * s                             : độ dịch vòng thứ hai (s != 0, s != r).
+       * u                             : tham số dịch vòng nội tại trong nhánh trộn bổ sung (quyết định trạng thái ngoài kernel).
+   - R_e = R_w = (0, e_1, e_2, e_3, e_4)
+       * Các phần tử thuộc {0..63}, đôi một phân biệt.
+
+3. Quy tắc vàng phân biệt B_b (chỉ số nhánh BIT) và B_c (chỉ số nhánh CỘT):
+   +------------------------+----------------------------------+------------------------------------------------------+
+   | Giai đoạn / Thư mục    | Phép biến đổi đang tối ưu        | Chữ "B" / chỉ số đánh giá đo cái gì?                 |
+   +------------------------+----------------------------------+------------------------------------------------------+
+   | 1. Tìm R_theta         | Phép XOR tuyến tính theta        | Tối ưu CHỈ SỐ NHÁNH BIT (B_b): đếm số trạng thái     |
+   |    (results/R_theta/)  | (quyết định bit sinh ra = 0 hay 1| kernel (n6, n8) và sát kernel (n4, min_wb6).         |
+   |                        |  và số lượng trạng thái kernel)  | * Ngoại lệ ở Bước 4 (tìm u): kiểm thêm SỐ CỘT ĐẦU RA |
+   |                        |                                  |   (cot_4b, cot_6b) theo bài báo để tránh đụng cột.   |
+   +------------------------+----------------------------------+------------------------------------------------------+
+   | 2. Tìm R_e = R_w       | Hai phép dịch vòng rho_e, rho_w  | 100% CHỮ "B" LÀ CHỈ SỐ NHÁNH CỘT (B_c)!              |
+   |    (results/Re_Rw/)    | (chỉ hoán vị vị trí bit, KHÔNG   | Lý do: dịch vòng giữ nguyên số bit (B_b không đổi),  |
+   |                        |  làm thay đổi số bit hoạt động)  | chỉ làm thay đổi số cột hoạt động ở vào/ra (tức số   |
+   |                        |                                  | hộp S hoạt động trên 2 vòng liên tiếp).              |
+   +------------------------+----------------------------------+------------------------------------------------------+
+   | 3. Histogram 2D / Diff | Toàn bộ L = rho_w o theta o rho_e| Ghi rõ cả hai: B_b = nhánh bit, B_c = nhánh cột.     |
+   +------------------------+----------------------------------+------------------------------------------------------+
+
+   Nhắc lại công thức:
+     * B_b(D) = hw(D) + hw(L(D))            [Tổng trọng số bit đầu vào + đầu ra; với D trong kernel thì hw(L(D)) = hw(D)]
+     * B_c(D) = col(rho_e^-1(D)) + col(rho_w(L(D)))   [Tổng số cột (S-box) khác 0 ở đầu vào trước rho_e và đầu ra sau rho_w]
+
+
+========================================================================================================================
+PHẦN 2: KÝ HIỆU & CÁCH TÍNH TRONG GIAI ĐOAN 1 — TÌM R_theta (search_R_theta.py, results/R_theta/)
+========================================================================================================================
+
+A. CÁC KÝ HIỆU BIẾN ĐỔI TƯƠNG ĐƯƠNG & ĐẠI DIỆN (step3a, step3b, step3c)
+------------------------------------------------------------------------------------------------------------------------
+1. Biến đổi tịnh tiến (+c):
+   - Khi thay bộ T = (t_0, ..., t_4) bằng (t_0 + c, ..., t_4 + c) mod 64 (c in 0..63), số lượng và cấu trúc trạng thái
+     trong kernel của theta (n6, n8) KHÔNG ĐỔI, chỉ dịch chuyển vị trí bit theo cột.
+   - T_goc (hoặc lớp tịnh tiến): đại diện chuẩn nhỏ nhất trong 64 phép tịnh tiến bằng cách cố định phần tử đầu = 0:
+       T_goc = canonical_translation_T(T) = min_{i=0..4} sorted((t_j - t_i) mod 64).
+   - "dich +c" (ví dụ "36 dich +c", "20 dich +c"): số lượng bộ T thực sự trong cùng 1 lớp tịnh tiến (trong 64 giá trị c)
+     sau khi đã loại các giá trị c làm vi phạm điều kiện sạch 2-bit / 4-bit hoặc điều kiện 8-bit / 4-bit của bước đó.
+
+2. Ảnh gương [goc] <-> [guong]:
+   - Nếu đổi dấu toàn bộ độ dịch vòng:
+       T' = (-t_i) mod 64,   s' = (-s) mod 64,   u' = (-u) mod 64   (với r' = (-r) mod 64 = 63, tương đương r = 1)
+     thì không gian quỹ đạo đối xứng gương qua trục cột -> mọi chỉ số n6, n8, n4, min_wb6, cot_4b, d_diag, d15 đều Y HỆT.
+   - Trong file step3b & step3c: cặp lớp đối xứng được gắn nhãn [goc] và [guong], giữ T_goc nhỏ hơn bên trái:
+       Bo goc #k: (s = ..., T = ...) [so dich +c] <-> guong: (s = ..., T = ...) [so dich +c].
+
+3. Đại diện afin ("Dai dien afin"):
+   - Ánh xạ afin mod 64:  T' = (k * T + c) mod 64  với gcd(k, 64) = 1 (k lẻ, có 32 giá trị) và c in 0..63.
+   - Hai bộ T liên hệ afin qua phép nhân k lẻ sẽ có tập trạng thái kernel đẳng cấu (n6, n8 bằng nhau).
+   - "Dai dien afin: [(0, 1, 3, 26, 56)]": phần tử nhỏ nhất theo thứ tự từ điển trong toàn bộ quỹ đạo afin của lớp n8 đó.
+     (Ví dụ: lớp n8 = 140 có 1 đại diện afin duy nhất (0, 1, 4, 15, 24), sinh ra 20 lớp tịnh tiến / 10 cặp gương / 728 bộ T).
+
+4. Ký hiệu trong step3a_kernel_6bit.txt:
+   - "sach 2-bit": tập T đã thỏa Bổ đề 1-3 (không có trạng thái 2-bit hoặc 4-bit nào trong kernel, tổng cộng 1.295.093 ứng viên
+     sau lý thuyết -> lọc còn 3.042 bộ T đạt đúng mức cực tiểu 11 trạng thái 6-bit trong kernel).
+   - "so s": số lượng giá trị s hợp lệ cho bộ T đó (sao cho không phát sinh thêm trạng thái 2-bit/4-bit/6-bit phụ thuộc s).
+   - "s = [...]": danh sách chi tiết các giá trị s hợp lệ của T.
+
+5. Khử trùng +32 ("khu trung +32"):
+   - Trong ma trận theta, khi t_i tăng thêm 32 mod 64 (dịch nửa chu kỳ 64), nhiều bộ sinh ra cấu hình tương đương bậc hai.
+   - Bước 4 gom nhóm để mỗi cấu hình đại diện chỉ lấy 1 phần tử tốt nhất tránh lặp 5 kết quả giống nhau ở Top 5.
+
+
+B. CÁC KÝ HIỆU SỐ LƯỢNG TRẠNG THÁI KERNEL & SÁT KERNEL
+------------------------------------------------------------------------------------------------------------------------
+- n6             : Số lớp trạng thái (modulo dịch vòng ngang) có ĐÚNG 6 BIT hoạt động nằm trong kernel của theta.
+                   Mức cực tiểu lý thuyết = 11 (gồm C(5,3) = 10 trạng thái xoáy / vortex bất biến + 1 trạng thái phát sinh thêm).
+- n8             : Số lớp trạng thái có ĐÚNG 8 BIT hoạt động nằm trong kernel của theta.
+                   (Mức cực tiểu toàn cục thu được ở Bước 3b: n8 = 137, 138, 140, 142; Gaston-S thuộc lớp n8 = 140).
+- n10            : Số lớp trạng thái có ĐÚNG 10 BIT hoạt động nằm trong kernel của theta.
+                   (Bộ 1 n8=137 có n10 = 1.694; Bộ 2 n8=138 có n10 = 1.684; Bộ 3 Gaston-S n8=140 có n10 = 1.653).
+- n4             : (hay "cuc tieu 4-bit" ở Bước 3c) Số lớp trạng thái 4-bit SÁT KERNEL (4 -> 14), tức trạng thái đầu vào có
+                   4 bit hoạt động nhưng có tổng chẵn cột bị triệt tiêu gần hết, chỉ còn đúng 1 cột parity hoạt động hoặc
+                   tổng trọng số bit đầu ra nhỏ nhất trong nhóm ngoài kernel (trọng số đầu vào 4 + đầu ra 14 = 18 bit).
+                   (Lớp n8 = 137 và 138 có n4 = 8; Lớp n8 = 140 có cực tiểu toàn cục nhỏ hơn: n4 = 7).
+
+
+C. CÁC KÝ HIỆU ĐÁNH GIÁ & LỌC THAM SỐ u Ở BƯỚC 4 (step4_R_theta_final.txt)
+------------------------------------------------------------------------------------------------------------------------
+Ở Bước 4, với mỗi cặp (r=1, s, T) từ Bước 3c, ta duyệt vét cạn cả 64 giá trị u in {0..63}:
+
+1. "Sau Dinh ly 1 (loc u)":
+   - Điều kiện Định lý 1: mọi hàng và cột của ma trận theta phải có đúng 4m + 1 = 21 phần tử bằng 1 (tương ứng trọng số
+     hàng 1-bit đạt đúng 21). Điều này đòi hỏi u phải khác các giá trị gây triệt tiêu bit trong cùng hàng/cột với (r, s, T).
+   - Kết quả: giữ lại ~34–35 / 64 giá trị u hợp lệ.
+
+2. "Sau loc 4-bit (wb_ra = 14)" và "so_u":
+   - wb_ra : Trọng số bit ĐẦU RA của trạng thái sau khi qua tầng theta (khác với B_b = wb_vào + wb_ra).
+   - Với mọi trạng thái 4-bit sát kernel (4 bit vào), kỳ vọng đầu ra qua theta không bị mất cặp bit nào so với mức chuẩn 14
+     (tức giữ đúng wb_ra = 14, không tụt xuống 12 hoặc 10 do cộng XOR trùng vị trí phụ thuộc u).
+   - so_u  : Số lượng giá trị u còn sống sót sau cả Định lý 1 lẫn lọc 4-bit wb_ra = 14 (ví dụ Gaston-S: so_u = 26).
+
+3. "min_wb6" (trên các trạng thái 6-bit sát kernel):
+   - Khảo sát toàn bộ trạng thái 6-bit sát kernel (trong file ghi tổng số trạng thái này: 177 với Bộ 1, 181 với Bộ 2,
+     190 với Gaston-S). Đầu vào có 6 bit; mức đầu ra lý tưởng không mất bit là 16 bit.
+   - min_wb6 : Trọng số bit đầu ra NHỎ NHẤT đạt được trên toàn bộ tập trạng thái 6-bit sát kernel đó.
+       * min_wb6 = 16 : không mất cặp bit nào (lý tưởng tuyệt đối).
+       * min_wb6 = 14 : bị mất tối đa 1 cặp bit (2 bit) do XOR triệt tiêu ở đúng những trường hợp biên.
+       * (Càng cao càng tốt).
+
+4. "cot_4b" (Tổng cột đầu ra cộng dồn trên n4 trạng thái 4-bit sát kernel):
+   - Với từng trạng thái trong n4 trạng thái 4-bit sát kernel, ta tính tập 14 bit đầu ra sau theta rồi đếm xem chúng phủ
+     lên bao nhiêu CỘT phân biệt (tối đa mỗi trạng thái có thể đạt <= 14 cột nếu phần lớn bit nằm khác cột, hoặc bị trùng).
+   - cot_4b = TỔNG CỘNG DỒN số cột đầu ra trên tất cả n4 trạng thái 4-bit sát kernel đó.
+       * Lưu ý quan trọng: vì cot_4b là tổng cộng dồn nên phụ thuộc số trạng thái n4!
+         - Với n4 = 7 (lớp n8 = 140), tối đa ở 56 cột (trung bình 8 cột/trạng thái).
+         - Với n4 = 8 (lớp n8 = 137, 138), cot_4b đạt 68 (Bộ 1) và 76 (Bộ 2).
+       * Trong CÙNG một lớp n8 (cùng n4), cot_4b CÀNG CAO CÀNG TỐT.
+
+5. "cot_6b" (Tổng cột đầu ra cộng dồn trên các trạng thái 6-bit sát kernel):
+   - Tương tự cot_4b, nhưng tính tổng cộng dồn số cột đầu ra trên toàn bộ các trạng thái 6-bit sát kernel (177 / 181 / 190
+     trạng thái tùy lớp). Dùng làm tiêu chí phân hạng tinh (tie-breaker) sau khi đã qua các tiêu chí chính. Càng cao càng tốt.
+
+6. "d_diag" và "d15" (Hai khoảng cách an toàn chống cấu trúc cận va chạm):
+   - Định nghĩa khoảng cách vòng tròn trên vòng Z_64:
+       dist64(a, b) = min( (a - b) mod 64, (b - a) mod 64 )   [giá trị trong 0..32].
+   - d_diag (khoảng cách đường chéo):
+       Xét 5 độ lệch đường chéo  2*t_i mod 64  (i = 0..4).
+       d_diag = min_{i=0..4, p in {0, r}} dist64(2*t_i mod 64, p).
+       Ý nghĩa: đo độ cách xa của 2*t_i tới {0, r} = {0, 1}. Tránh 2*t_i quá sát 0 hoặc 1 gây yếu trên quỹ đạo cận đối xứng.
+   - d15 (khoảng cách 15 tổng cặp):
+       Xét toàn bộ 15 tổng (có lặp i <= j):  (t_i + t_j) mod 64  với 0 <= i <= j <= 4.
+       d15 = min_{0<=i<=j<=4, p in {0, r}} dist64(t_i + t_j mod 64, p).
+       Ý nghĩa: đảm bảo không có tổng t_i + t_j nào nằm sát ngay 0 hoặc r = 1 trên vòng tròn 64 bit.
+   - Cả d_diag và d15 CÀNG CAO CÀNG TỐT (phản ánh các hằng số t_i phân bố đều, tách xa nhau sau khi nhân/cộng mod 64).
+
+7. "Top 5 u cua bo #1 (...): [(m6, c4, c6, u), ...]":
+   - Bộ 4 số trong ngoặc tròn ứng với 5 giá trị u tốt nhất của bộ (r=1, s, T) đứng #1:
+       (min_wb6, cot_4b, cot_6b, u).
+   - Ví dụ Gaston-S: [(14, 56, 1839, 26), ...] -> chọn u = 26, đạt min_wb6 = 14, cot_4b = 56, cot_6b = 1839.
+
+8. Thứ tự ưu tiên xếp hạng toàn bộ ở Bước 4 (từ trái sang phải):
+     ( min_wb6  (cao),  cot_4b (cao),  d_diag (cao),  d15 (cao),  cot_6b (cao),  so_u (cao) )   [sau khi khử trùng +32].
+
+
+========================================================================================================================
+PHẦN 3: KÝ HIỆU & CÁCH TÍNH TRONG GIAI ĐOAN 2 — TÌM R_e = R_w (search_Re_Rw.py, results/Re_Rw/)
+========================================================================================================================
+
+PHỄU LỌC 4 BƯỚC TỔNG QUÁT:
+  Không gian toàn phần (e_0 = 0, chọn 4 giá trị e_1..e_4 in 0..63):  64^4 = 16.777.216 bộ
+    --[Bước 1: Golomb mod 64]----->  5.116.800 bộ  (213.200 tập không thứ tự x 4! = 24 hoán vị)
+    --[Bước 2a: 6-bit kernel]-----> ~273k - 293k bộ  (tùy R_theta; Gaston-S = 273.104 bộ)
+    --[Bước 2b: 8-bit kernel]----->  ~42k - 44k bộ   (nới lỏng >= 7 cột mỗi phía; Gaston-S = 44.240 bộ)
+    --[Bước 2c: 10-bit & 4b sát]-->  nhóm B14 = 1   (Gaston-S = 3.952 bộ -> Top #1 DUY NHẤT: (0, 61, 49, 13, 19))
+
+
+A. BƯỚC 1 — THƯỚC GOLOMB MOD 64 (Golomb mod 64)
+------------------------------------------------------------------------------------------------------------------------
+- Điều kiện cần để mọi trạng thái 2-bit ở cùng vị trí cột phân biệt không đụng cột ở đầu kia sau khi dịch R_e = R_w:
+  Tất cả các hiệu có dấu  ±(e_j - e_i) mod 64  (với 0 <= i < j <= 4, gồm 10 cặp x 2 dấu = 20 hiệu) phải:
+    1) ĐÔI MỘT PHÂN BIỆT nhau trên Z_64;
+    2) KHÁC 0 và KHÁC 32 (vì nếu hiệu = 32 thì +(32) == -(32) mod 64, hai dấu trùng nhau).
+- Vì tính chất hiệu không phụ thuộc thứ tự gán e_1..e_4 cho hàng 1..4 ở Bước 1:
+  * Có 213.200 tập 4 phần tử {e_1, e_2, e_3, e_4} thỏa thước Golomb chứa 0.
+  * Mỗi tập hoán vị thành 4! = 24 bộ có thứ tự -> 213.200 x 24 = 5.116.800 bộ.
+
+
+B. BƯỚC 2a — LỌC 6-BIT TRONG KERNEL & 10 MẶT NẠ CẤM (step2a_kernel_6bit.txt)
+------------------------------------------------------------------------------------------------------------------------
+- Ký hiệu trên file:
+    # Buoc 2a (11 trang thai 6-bit kernel, B_c = 12): 273,104 bo R_e = R_w
+    # 10 mat na cam hieu (e_r2 - e_r1) mod 64:
+    #   (r1, r2) [k]: [danh sach k gia tri bi cam]
+
+- Ý nghĩa điều kiện B_c = 12:
+  Mỗi trạng thái 6-bit trong kernel có 6 bit vào và 6 bit ra. Ta BẮT BUỘC 6 bit vào rơi vào 6 cột khác nhau VÀ 6 bit ra rơi
+  vào 6 cột khác nhau => B_c = 6 + 6 = 12 (không mất bất kỳ cột nào).
+
+- Cách TÍNH NGƯỢC 10 mặt nạ cấm forb6[r1][r2] (ứng với C(5,2) = 10 cặp hàng 0 <= r1 < r2 <= 4):
+  Lấy một trạng thái 6-bit kernel D bất kỳ, xét hai bit nằm ở hai hàng khác nhau: (r1, x1) và (r2, x2):
+    * Trước rho_east (dịch ngược +e_r): cột của hai bit là (x1 + e_{r1}) và (x2 + e_{r2}).
+        Trùng cột  <=>  x1 + e_{r1} == x2 + e_{r2} (mod 64)  <=>  e_{r2} - e_{r1} == (x1 - x2) mod 64.
+    * Sau rho_west (dịch trái -e_r): cột của hai bit là (x1 - e_{r1}) và (x2 - e_{r2}).
+        Trùng cột  <=>  x1 - e_{r1} == x2 - e_{r2} (mod 64)  <=>  e_{r2} - e_{r1} == (x2 - x1) mod 64.
+  => Hợp tất cả các giá trị ±(x1 - x2) mod 64 quét qua toàn bộ 11 trạng thái 6-bit kernel cho từng cặp (r1, r2) chính là
+     dòng mặt nạ cấm `(r1, r2) [k]: [...]` (với Gaston-S mỗi cặp hàng đều có k = 15 hiệu bị cấm).
+  Chỉ những bộ R_e = R_w mà mọi cặp (r1, r2) đều tránh hết 10 mặt nạ này mới đạt B_c = 12 và lọt qua Bước 2a.
+
+
+C. BƯỚC 2b — LỌC 8-BIT TRONG KERNEL (step2b_kernel_8bit.txt)
+------------------------------------------------------------------------------------------------------------------------
+- Ký hiệu trên file:
+    # Dieu kien chat (8 cot = B_c 16)    : 0 bo
+    # Noi long (>= 7 cot = B_c >= 14)    : 44,240 bo
+    # Phan bo theo so trang thai B14     : B14=0: 1,274, B14=1: 3,952, B14=2: 7,320, ...
+       1. R_e = R_w = (0, 30, 25, 36, 38) | B14= 0, B15=13
+
+- Ý nghĩa từng ký hiệu:
+  * "Dieu kien chat (8 cot = B_c 16)": yêu cầu cả n8 trạng thái 8-bit kernel đều tách đủ 8 cột vào + 8 cột ra (B_c = 16).
+    Thực nghiệm trên cả 3 bộ R_theta đều cho 0 bộ (vô nghiệm với điều kiện chặt).
+  * "Noi long (>= 7 cot = B_c >= 14)": cho phép mỗi phía trùng tối đa 1 cặp bit (còn >= 7 cột vào và >= 7 cột ra).
+    Khi đó B_c = (cột vào) + (cột ra) nhận 3 giá trị:
+      - B_c = 16 (8 + 8): hoàn hảo (không mất cột nào).
+      - B_c = 15 (7 + 8 hoặc 8 + 7): mất 1 cột ở đúng 1 phía.
+      - B_c = 14 (7 + 7): mất 1 cột ở cả 2 phía (mức đáy còn chấp nhận).
+  * B14 : Số lượng trạng thái 8-bit kernel (trên tổng n8) bị rơi xuống mức B_c = 14.
+  * B15 : Số lượng trạng thái 8-bit kernel bị rơi xuống mức B_c = 15.
+    (Số trạng thái đạt trọn B_c = 16 tự động bằng: n8 - B14 - B15).
+  * "Phan bo theo so trang thai B14": thống kê số bộ R_e = R_w ứng với từng giá trị B14 = 0, 1, 2, ...
+  * Lưu ý vì sao Bước 2c không lấy nhóm B14 = 0 mà lấy B14 = 1:
+    Toàn bộ nhóm B14 = 0 (vd 1.274 bộ ở Gaston-S) khi sang Bước 2c kiểm tra 4-bit sát kernel đều KHÔNG ĐẠT minBc = 18
+    (bị tụt <= 17). Nhóm nhỏ nhất vừa giữ được điều kiện 10-bit vừa đạt minBc = 18 trên 4-bit sát kernel là nhóm B14 = 1.
+
+
+D. BƯỚC 2c — ĐÁNH GIÁ TOÀN DIỆN 8-BIT + 10-BIT KERNEL + 4-BIT SÁT KERNEL & XẾP HẠNG (step2c_all, step2c_top10, summary)
+------------------------------------------------------------------------------------------------------------------------
+Ví dụ dòng Top #1 của Gaston-S:
+  1. R_e = R_w = (0, 61, 49, 13, 19) | 8b(B14=1, B15=23) | 10b(minC=7, minBc=17, B<=15= 0, B16= 0, B17= 21) | 4b_gan(minBc=18, tongBc=126)
+
+1. Cụm 8b(B14=..., B15=...):
+   - Nhắc lại số trạng thái 8-bit kernel rơi vào B_c = 14 (B14) và B_c = 15 (B15) trên tổng n8 trạng thái.
+
+2. Cụm 10b(minC=..., minBc=..., B<=15=..., B16=..., B17=...): đánh giá trên n10 trạng thái 10-bit kernel (trần B_c = 10+10 = 20):
+   - minC   : Số cột hoạt động ÍT NHẤT ở MỘT PHÍA (đầu vào hoặc đầu ra) trong toàn bộ n10 trạng thái 10-bit kernel.
+              (Ví dụ minC = 7: không có trạng thái 10-bit nào bị co xuống còn <= 6 cột ở bất kỳ đầu nào).
+   - minBc  : Chỉ số nhánh cột B_c = col_vào + col_ra NHỎ NHẤT trên toàn bộ n10 trạng thái 10-bit kernel (càng cao càng tốt;
+              Top #1 cả 3 bộ đều đạt minBc = 17).
+   - B<=15  : Số trạng thái 10-bit kernel có B_c <= 15 (Top #1 cả 3 bộ đều = 0).
+   - B16    : Số trạng thái 10-bit kernel có B_c = 16  (Top #1 cả 3 bộ đều = 0).
+   - B17    : Số trạng thái 10-bit kernel có B_c = 17  (càng ít càng tốt; phần còn lại đạt B_c >= 18).
+
+3. Cụm 4b_gan(minBc=..., tongBc=...): đánh giá trên n4 trạng thái 4-bit sát kernel (4 bit vào -> 14 bit ra):
+   - Mỗi trạng thái 4-bit sát kernel có tổng 4 + 14 = 18 bit => trần tuyệt đối của B_c là 18 cột/trạng thái.
+   - minBc  : Chỉ số nhánh cột B_c NHỎ NHẤT trong cả n4 trạng thái 4-bit sát kernel.
+              Đạt minBc = 18 nghĩa là 100% các trạng thái 4-bit sát kernel đều phân tán sang 18 CỘT KHÁC NHAU TUYỆT ĐỐI!
+   - tongBc : Tổng cộng dồn B_c trên tất cả n4 trạng thái 4-bit sát kernel.
+              * Với Gaston-S (n4 = 7): trần = 7 x 18 = 126.
+              * Với Bộ 1, Bộ 2 (n4 = 8): trần = 8 x 18 = 144.
+
+4. Thứ tự ưu tiên xếp hạng Bước 2c trong search_Re_Rw.py (từ trái sang phải):
+     1) 10b.minBc    (CAO nhất)        ->  5) 8b.B14    (ÍT nhất)
+     2) 4b_gan.minBc (CAO nhất)        ->  6) 10b.B16   (ÍT nhất)
+     3) 10b.B<=15    (ÍT nhất)         ->  7) 10b.B17   (ÍT nhất)
+     4) 8b.B15       (ÍT nhất)         ->  8) 4b_gan.tongBc (CAO nhất), sau cùng xét R_vec theo từ điển.
+
+
+========================================================================================================================
+PHẦN 4: TỪ ĐIỂN TRA NHANH TẤT CẢ KÝ HIỆU (A -> Z)
+========================================================================================================================
+  Ký hiệu         | Thuộc bước | Ý nghĩa ngắn gọn                                                      | Chiều tối ưu
+  ----------------+------------+-----------------------------------------------------------------------+----------------
+  4b_gan          | 2c         | Tập n4 trạng thái 4-bit sát kernel (4 bit vào -> 14 bit ra)           | Đạt minBc = 18
+  8b / 10b        | 2c         | Tập n8 trạng thái 8-bit kernel / tập n10 trạng thái 10-bit kernel     | --
+  B_b             | Tổng quát  | Chỉ số nhánh BIT = hw(vào) + hw(ra)                                   | Càng cao càng tốt
+  B_c             | Tổng quát  | Chỉ số nhánh CỘT = col(vào) + col(ra)                                 | Càng cao càng tốt
+  B14 / B15       | 2b, 2c     | Số trạng thái 8-bit kernel có B_c = 14 / B_c = 15                     | Càng ít càng tốt
+  B<=15 / B16/ B17| 2c         | Số trạng thái 10-bit kernel có B_c <= 15 / B_c = 16 / B_c = 17        | Càng ít càng tốt
+  Bo goc #k       | 3c         | Số thứ tự cặp gốc-gương tối ưu ở Bước 3c                              | --
+  cot_4b          | 4 (R_theta)| Tổng cộng dồn số cột đầu ra trên n4 trạng thái 4-bit sát kernel       | Càng cao càng tốt
+  cot_6b          | 4 (R_theta)| Tổng cộng dồn số cột đầu ra trên các trạng thái 6-bit sát kernel      | Càng cao càng tốt
+  cuc tieu 4-bit  | 3c         | Giá trị n4 nhỏ nhất tìm được trong lớp n8 đó                          | Càng ít càng tốt
+  d15             | 4 (R_theta)| Khoảng cách vòng tròn nhỏ nhất của 15 tổng (t_i+t_j mod 64) tới {0,r} | Càng cao càng tốt
+  d_diag          | 4 (R_theta)| Khoảng cách vòng tròn nhỏ nhất của 5 giá trị (2*t_i mod 64) tới {0,r} | Càng cao càng tốt
+  Dai dien afin   | 3b         | Bộ đại diện nhỏ nhất theo phép biến đổi afin k*T + c (mod 64), k lẻ   | --
+  dich +c         | 3b, 3c     | Số bộ T hợp lệ khi dịch vòng đồng loạt c đơn vị trên Z_64             | --
+  forb6[r1][r2]   | 2a         | Mặt nạ 64-bit các hiệu (e_r2 - e_r1) mod 64 bị cấm do 6-bit kernel    | Tránh 100%
+  [goc] / [guong] | 3b, 3c     | Hai bộ đối xứng gương qua phép lấy âm (-t_i, -s, -u) mod 64           | Tương đương nhau
+  khu trung +32   | 4 (R_theta)| Loại bỏ trùng lặp theo phép cộng 32 mod 64 trước khi lấy Top 5        | --
+  minBc           | 2c         | Chỉ số nhánh cột B_c nhỏ nhất trong tập đang xét (10b hoặc 4b_gan)    | Càng cao càng tốt
+  minC            | 2c         | Số cột hoạt động ít nhất ở một phía (vào hoặc ra) trong tập 10-bit    | Càng cao càng tốt
+  min_wb6         | 4 (R_theta)| Trọng số bit đầu ra nhỏ nhất trên tập 6-bit sát kernel (trần = 16)    | Càng cao càng tốt
+  n4              | 3c, 2c     | Số lớp trạng thái 4-bit sát kernel (4 -> 14)                          | Càng ít càng tốt
+  n6              | 3a, 2a     | Số lớp trạng thái 6-bit trong kernel (cực tiểu = 11)                  | Càng ít càng tốt
+  n8              | 3b, 2b     | Số lớp trạng thái 8-bit trong kernel (min tìm được = 137..142)        | Càng ít càng tốt
+  n10             | 2c         | Số lớp trạng thái 10-bit trong kernel                                 | Càng ít càng tốt
+  sach 2-bit      | 3a         | Bộ T không có trạng thái 2-bit hoặc 4-bit nào trong kernel            | Bắt buộc
+  so s            | 3a         | Số lượng giá trị s hợp lệ ứng với bộ T đó                             | --
+  so_u            | 4 (R_theta)| Số giá trị u qua cả Định lý 1 lẫn lọc 4-bit (wb_ra = 14)              | Càng nhiều tốt hơn
+  T_goc           | 3b         | Đại diện chuẩn tịnh tiến của T (cố định phần tử nhỏ nhất = 0)         | --
+  tongBc          | 2c         | Tổng cộng dồn B_c trên toàn bộ n4 trạng thái 4-bit sát kernel         | Càng cao càng tốt
+  wb_ra           | 4 (R_theta)| Trọng số bit ở đầu ra ngay sau tầng theta (chỉ tính đầu ra)           | Cao = không triệt tiêu
+
+
+========================================================================================================================
+PHẦN 5: BẢNG TÓM TẮT 3 BỘ THAM SỐ CHUẨN ĐANG DÙNG TRONG ĐỒ ÁN (KHỚP 100% CODE & KẾT QUẢ THỰC NGHIỆM)
+========================================================================================================================
+
+1. BỘ 1 — Lớp mới n8 = 137 (set1_n8_137):
+   - R_theta   = (19, 1, 60, 9, 14, 20, 23, 47)   | u = 19, r = 1, s = 60, T = (9, 14, 20, 23, 47)
+     * Bước 4  : min_wb6 = 14, cot_4b = 68, d_diag = 17, d15 = 2, cot_6b = 1678 (177 trạng thái 6b sát kernel), so_u = 22
+   - Kernel    : n6 = 11, n8 = 137, n10 = 1.694 | 4-bit sát kernel: n4 = 8
+   - Phễu R_e  : 5.116.800 (B1) -> 273.320 (B2a) -> 42.154 (B2b) -> 4.686 (nhóm B14 = 1)
+   - R_e = R_w = (0, 23, 1, 16, 36)
+     * Bước 2c : 8b(B14=1, B15=25) | 10b(minC=7, minBc=17, B<=15=0, B16=0, B17=14) | 4b_gan(minBc=18, tongBc=144)
+
+2. BỘ 2 — Lớp mới n8 = 138 (set2_n8_138):
+   - R_theta   = (11, 1, 38, 9, 24, 46, 48, 54)   | u = 11, r = 1, s = 38, T = (9, 24, 46, 48, 54)
+     * Bước 4  : min_wb6 = 16, cot_4b = 76, d_diag = 16, d15 = 1, cot_6b = 1627 (181 trạng thái 6b sát kernel), so_u = 20
+   - Kernel    : n6 = 11, n8 = 138, n10 = 1.684 | 4-bit sát kernel: n4 = 8
+   - Phễu R_e  : 5.116.800 (B1) -> 293.610 (B2a) -> 43.066 (B2b) -> 4.480 (nhóm B14 = 1)
+   - R_e = R_w = (0, 43, 44, 26, 33)
+     * Bước 2c : 8b(B14=1, B15=29) | 10b(minC=7, minBc=17, B<=15=0, B16=0, B17=7)  | 4b_gan(minBc=18, tongBc=144)
+
+3. BỘ 3 — Gaston-S chuẩn (n8 = 140) (gaston_s):
+   - R_theta   = (26, 1, 36, 6, 10, 27, 41, 50)   | u = 26, r = 1, s = 36, T = (6, 10, 27, 41, 50)
+     * Bước 4  : min_wb6 = 14, cot_4b = 56, d_diag = 10, d15 = 3, cot_6b = 1839 (190 trạng thái 6b sát kernel), so_u = 26
+   - Kernel    : n6 = 11, n8 = 140, n10 = 1.653 | 4-bit sát kernel: n4 = 7  (nhỏ nhất toàn cục)
+   - Phễu R_e  : 5.116.800 (B1) -> 273.104 (B2a) -> 44.240 (B2b) -> 3.952 (nhóm B14 = 1)
+   - R_e = R_w = (0, 61, 49, 13, 19)
+     * Bước 2c : 8b(B14=1, B15=23) | 10b(minC=7, minBc=17, B<=15=0, B16=0, B17=21) | 4b_gan(minBc=18, tongBc=126)
+
+========================================================================================================================
